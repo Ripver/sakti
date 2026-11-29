@@ -8,6 +8,6 @@
   // A short entrance for each documentation page; skipped when the reader prefers less motion.
   window.addEventListener('DOMContentLoaded', function () {
     if (!window.gsap || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    gsap.from(gsap.utils.toArray('.main-content > *').slice(0, 12), { y: 10, opacity: 0, duration: 0.45, stagger: 0.03, ease: 'power2.out', clearProps: 'all' });
+    gsap.from(gsap.utils.toArray('.main-content main > *').slice(0, 12), { y: 10, opacity: 0, duration: 0.45, stagger: 0.03, ease: 'power2.out', clearProps: 'all' });
   });
 </script>
