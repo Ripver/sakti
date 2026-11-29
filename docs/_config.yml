@@ -5,7 +5,8 @@ plugins:
   - jekyll-remote-theme
 search_enabled: true
 heading_anchors: true
-color_scheme: light
+color_scheme: sakti
+favicon_ico: "/favicon.ico"
 aux_links:
   "Sakti di GitHub": "https://github.com/Ripver/sakti"
 footer_content: "Sakti dirilis dengan lisensi MIT."

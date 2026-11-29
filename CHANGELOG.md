@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- A logo.
+- A new home page for the website, with a playground and live demos that run the interpreter compiled to JavaScript (`web/sakti_web.dart`).
+- The documentation pages use the same colours and fonts as the home page.
+
 ## 0.1.0
 
 First release.

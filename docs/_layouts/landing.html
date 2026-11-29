@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sakti: bahasa pemrograman yang dibaca seperti kalimat</title>
+  <meta name="description" content="{{ site.description }}">
+  <link rel="icon" href="{{ '/favicon.ico' | relative_url }}" sizes="any">
+  <link rel="icon" href="{{ '/assets/images/sakti-icon.svg' | relative_url }}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{ '/assets/images/sakti-icon-180.png' | relative_url }}">
+  <meta property="og:title" content="Sakti">
+  <meta property="og:description" content="{{ site.description }}">
+  <meta property="og:image" content="{{ '/assets/images/sakti-icon-512.png' | absolute_url }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ '/assets/css/landing.css' | relative_url }}">
+</head>
+<body>
+  <a class="skip" href="#isi">Langsung ke isi</a>
+
+  <header class="top">
+    <a class="brand" href="{{ '/' | relative_url }}" aria-label="Sakti, beranda">
+      <svg class="brand-mark" viewBox="0 0 1400 1400" aria-hidden="true"><use href="#sakti-mark"/></svg>
+      <span>Sakti</span>
+    </a>
+    <nav aria-label="Utama">
+      <a href="{{ '/mulai.html' | relative_url }}">Memulai</a>
+      <a href="{{ '/panduan/' | relative_url }}">Panduan</a>
+      <a href="{{ '/referensi/' | relative_url }}">Referensi</a>
+      <a href="#coba">Coba</a>
+      <a href="https://github.com/Ripver/sakti">GitHub</a>
+    </nav>
+  </header>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="sakti-mark" viewBox="0 0 1400 1400">
+      <g fill="none" stroke="currentColor" stroke-width="92" stroke-linejoin="round">
+        <path d="M1099 195 H672 A324 324 0 0 0 672 843"/>
+        <path d="M1099 379 H672 A140 140 0 0 0 599.16 638.56 L800.84 761.44 A140 140 0 0 1 728 1021 H301"/>
+        <path d="M301 1205 H728 A324 324 0 0 0 728 557"/>
+      </g>
+    </symbol>
+  </svg>
+
+  <main id="isi">
+    <section class="hero">
+      <div class="hero-text">
+        <p class="eyebrow">Bahasa pemrograman · v0.1</p>
+        <h1 class="hero-title"><span>Ditulis</span> <span>seperti</span> <span>kalimat,</span> <span>dijalankan</span> <span>seperti</span> <span>program.</span></h1>
+        <p class="lead">Sakti memakai kata kunci bahasa Indonesia atau Inggris, menghitung angka beserta satuannya, dan punya perintah untuk membuat device di simulator listrik.</p>
+        <div class="actions">
+          <a class="btn btn-ink" href="{{ '/mulai.html' | relative_url }}">Mulai belajar</a>
+          <a class="btn btn-line" href="#coba">Coba di browser</a>
+        </div>
+        <p class="meta">MIT · interpreter dalam Dart · berjalan juga di halaman ini</p>
+      </div>
+      <div class="hero-mark" aria-hidden="true">
+        <svg viewBox="0 0 1400 1400">
+          <g fill="none" stroke="currentColor" stroke-width="92" stroke-linejoin="round">
+            <path class="draw" d="M1099 195 H672 A324 324 0 0 0 672 843"/>
+            <path class="draw" d="M1099 379 H672 A140 140 0 0 0 599.16 638.56 L800.84 761.44 A140 140 0 0 1 728 1021 H301"/>
+            <path class="draw" d="M301 1205 H728 A324 324 0 0 0 728 557"/>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <section class="block" id="bahasa">
+      <header class="block-head">
+        <p class="label">01</p>
+        <h2>Satu program, dua bahasa</h2>
+        <p>Setiap kata kunci punya bentuk Indonesia dan Inggris dengan arti yang sama. Keduanya boleh dicampur dalam satu file.</p>
+      </header>
+      <div class="lang-demo">
+        <div class="seg" role="group" aria-label="Bahasa kata kunci">
+          <button type="button" class="seg-btn is-on" data-lang="id" aria-pressed="true">Indonesia</button>
+          <button type="button" class="seg-btn" data-lang="en" aria-pressed="false">English</button>
+        </div>
+        <pre class="code" id="lang-code" aria-live="polite"></pre>
+      </div>
+    </section>
+
+    <section class="block" id="satuan">
+      <header class="block-head">
+        <p class="label">02</p>
+        <h2>Angka yang tahu satuannya</h2>
+        <p>Satuan ikut dihitung dan ditampilkan dengan awalan yang pas. Menjumlahkan ampere dengan volt adalah kesalahan, dan Sakti mengatakannya.</p>
+      </header>
+      <div class="units">
+        <div class="units-inputs">
+          <label>Arus
+            <span class="field"><input id="u-i" type="number" value="10" step="any" inputmode="decimal"><select id="u-iu"><option>mA</option><option>A</option><option>µA</option></select></span>
+          </label>
+          <span class="op" aria-hidden="true">×</span>
+          <label>Hambatan
+            <span class="field"><input id="u-r" type="number" value="4.7" step="any" inputmode="decimal"><select id="u-ru"><option>kΩ</option><option>Ω</option><option>MΩ</option></select></span>
+          </label>
+        </div>
+        <pre class="code code-tight" id="u-code"></pre>
+        <p class="units-out"><span class="units-arrow" aria-hidden="true">→</span> <output id="u-out">47 V</output></p>
+        <button type="button" class="link-btn" id="u-wrong">Coba jumlahkan arus dengan tegangan</button>
+        <p class="units-err" id="u-err" hidden></p>
+      </div>
+    </section>
+
+    <section class="block" id="device">
+      <header class="block-head">
+        <p class="label">03</p>
+        <h2>Program untuk sebuah device</h2>
+        <p>Ini MCB 10 A yang ditulis dengan Sakti, dan sedang berjalan di halaman ini. Klik untuk menyalakan, lalu naikkan arusnya.</p>
+      </header>
+      <div class="device">
+        <pre class="code" id="mcb-code"></pre>
+        <div class="panel" aria-label="Simulasi MCB">
+          <div class="panel-row">
+            <span class="panel-key">Keadaan</span>
+            <span class="state" id="mcb-state" data-state="mati">mati</span>
+          </div>
+          <div class="contact" aria-hidden="true">
+            <span class="term">1</span>
+            <svg viewBox="0 0 200 60"><line x1="20" y1="30" x2="70" y2="30"/><line class="blade" x1="70" y1="30" x2="130" y2="30"/><line x1="130" y1="30" x2="180" y2="30"/><circle cx="70" cy="30" r="5"/><circle cx="130" cy="30" r="5"/></svg>
+            <span class="term">2</span>
+          </div>
+          <label class="panel-row slider-row">
+            <span class="panel-key">Arus beban</span>
+            <input id="mcb-amps" type="range" min="0" max="80" step="1" value="6">
+            <output id="mcb-amps-out">6 A</output>
+          </label>
+          <div class="panel-row">
+            <span class="panel-key">Panas bimetal</span>
+            <span class="meter"><span class="meter-fill" id="mcb-heat"></span></span>
+          </div>
+          <button type="button" class="btn btn-ink btn-wide" id="mcb-click">Klik MCB</button>
+          <p class="panel-note" id="mcb-note">Di atas 10 A, panas naik pelan sampai trip. Di atas 50 A, trip seketika.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="coba">
+      <header class="block-head">
+        <p class="label">04</p>
+        <h2>Coba sendiri</h2>
+        <p>Tulis program dan jalankan. Semua dihitung oleh interpreter Sakti di browser-mu, tanpa server.</p>
+      </header>
+      <div class="play">
+        <div class="play-bar">
+          <label class="play-pick">Contoh
+            <select id="play-example">
+              <option value="halo">Halo dan hukum Ohm</option>
+              <option value="fungsi">Fungsi dan satuan</option>
+              <option value="kelas">Kelas dan pewarisan</option>
+              <option value="bit">Bit dan register</option>
+              <option value="inggris">Kata kunci Inggris</option>
+            </select>
+          </label>
+          <button type="button" class="btn btn-ink" id="play-run">Jalankan <kbd>Ctrl</kbd>+<kbd>Enter</kbd></button>
+        </div>
+        <textarea id="play-code" class="editor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Kode Sakti"></textarea>
+        <pre class="output" id="play-out" aria-live="polite"></pre>
+      </div>
+    </section>
+
+    <section class="block" id="isi-bahasa">
+      <header class="block-head">
+        <p class="label">05</p>
+        <h2>Isi bahasanya</h2>
+      </header>
+      <dl class="spec">
+        <div><dt><a href="{{ '/panduan/01-dasar.html' | relative_url }}">Dasar</a></dt><dd>variabel, konstanta, blok dengan indentasi</dd></div>
+        <div><dt><a href="{{ '/panduan/02-tipe-data.html' | relative_url }}">Tipe data</a></dt><dd>angka, teks, boolean, kosong, list, map</dd></div>
+        <div><dt><a href="{{ '/panduan/03-satuan.html' | relative_url }}">Satuan</a></dt><dd>A, V, W, Ω, s, Hz, J, F, H dan awalannya</dd></div>
+        <div><dt><a href="{{ '/panduan/05-alur.html' | relative_url }}">Alur</a></dt><dd>jika, atau jika, selain itu, pilih</dd></div>
+        <div><dt><a href="{{ '/panduan/06-perulangan.html' | relative_url }}">Perulangan</a></dt><dd>selama, untuk, ulangi, berhenti, lanjut</dd></div>
+        <div><dt><a href="{{ '/panduan/07-fungsi.html' | relative_url }}">Fungsi</a></dt><dd>nilai bawaan, argumen bernama, closure</dd></div>
+        <div><dt><a href="{{ '/panduan/10-kelas.html' | relative_url }}">Kelas</a></dt><dd>konstruktor, method, pewarisan</dd></div>
+        <div><dt><a href="{{ '/panduan/11-error.html' | relative_url }}">Error</a></dt><dd>coba, tangkap, lempar, pastikan</dd></div>
+        <div><dt><a href="{{ '/panduan/12-tingkat-rendah.html' | relative_url }}">Tingkat rendah</a></dt><dd>heksadesimal, operasi bit, u8 sampai i32</dd></div>
+        <div><dt><a href="{{ '/panduan/13-device.html' | relative_url }}">Device</a></dt><dd>keadaan, kontak, pembacaan, keluaran, timer</dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span class="brand brand-small"><svg class="brand-mark" viewBox="0 0 1400 1400" aria-hidden="true"><use href="#sakti-mark"/></svg> Sakti</span>
+    <span>Dirilis dengan lisensi MIT. Dibuat untuk <a href="https://github.com/Ripver/buildwire">BuildWire</a>.</span>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="{{ '/assets/js/sakti.js' | relative_url }}"></script>
+  <script src="{{ '/assets/js/landing.js' | relative_url }}"></script>
+</body>
+</html>

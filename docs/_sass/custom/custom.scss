@@ -1,0 +1,39 @@
+// The logo before the site title in the sidebar.
+.site-title {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+
+  &::before {
+    content: "";
+    width: 26px;
+    height: 26px;
+    margin-right: 10px;
+    flex: none;
+    background: url("../images/sakti-logo.svg") center / contain no-repeat;
+  }
+}
+
+.main-content {
+  a:not(.btn) {
+    text-decoration: underline;
+    text-decoration-color: #f2a900;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+
+  h1, h2, h3 { letter-spacing: -0.02em; }
+}
+
+// Sakti code blocks: dark, like the landing page.
+div.highlighter-rouge,
+figure.highlight {
+  background: #1f2328;
+  border-radius: 8px;
+
+  pre, code { background: transparent; color: #e9e5dc; }
+}
+
+.main-content code:not(pre code) {
+  background: #ebe6db;
+  border: 1px solid #d8d1c3;
+}

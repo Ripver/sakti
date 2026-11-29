@@ -1,0 +1,13 @@
+<link rel="icon" href="{{ '/assets/images/sakti-icon.svg' | relative_url }}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{ '/assets/images/sakti-icon-180.png' | relative_url }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script defer>
+  // A short entrance for each documentation page; skipped when the reader prefers less motion.
+  window.addEventListener('DOMContentLoaded', function () {
+    if (!window.gsap || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    gsap.from(gsap.utils.toArray('.main-content > *').slice(0, 12), { y: 10, opacity: 0, duration: 0.45, stagger: 0.03, ease: 'power2.out', clearProps: 'all' });
+  });
+</script>

@@ -1,10 +1,17 @@
-# Sakti
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo/sakti-logo-light.svg">
+    <img src="assets/logo/sakti-logo.svg" alt="" width="120">
+  </picture>
+</p>
+
+<h1 align="center">Sakti</h1>
 
 Sakti is a programming language written to read like plain sentences. Its keywords come in Indonesian and English, and the two can be mixed in one program. Numbers can carry units (`230 V`, `10 mA`, `50 Hz`), and Sakti checks them. A device layer lets a program describe how a component of an electrical simulator behaves: its states, which of its contacts are closed, what it reads from the circuit, what it puts out, and what its screen shows.
 
 Sakti was made for [BuildWire](https://github.com/Ripver/buildwire), a simulator for control panels and PLCs, so that its users can program their own devices. The interpreter is a plain Dart package and has no dependency on BuildWire or Flutter.
 
-**Documentation (Indonesian): [ripver.github.io/sakti](https://ripver.github.io/sakti/)**
+**Documentation and a live playground (Indonesian): [ripver.github.io/sakti](https://ripver.github.io/sakti/)**
 
 ```
 # A 10 A circuit breaker: trips at once on a short circuit, and slowly on overload
@@ -83,6 +90,14 @@ void main() {
 ```
 
 A simulator implements `SaktiHost` to supply readings and receive what the device connects, outputs and shows.
+
+## The website
+
+The site in `docs/` is built by GitHub Pages. Its playground and demos run the real interpreter, compiled to JavaScript:
+
+```
+dart compile js -O2 -o docs/assets/js/sakti.js web/sakti_web.dart
+```
 
 ## Tests
 
