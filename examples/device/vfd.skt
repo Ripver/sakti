@@ -1,0 +1,45 @@
+# VFD (inverter) sederhana: masukan L N 230 V, keluaran U V W 3 fasa dengan frekuensi yang naik dan turun perlahan.
+# Terminal kontrol: RUN (jalan maju), REV (jalan mundur). Kecepatan diatur dengan slider "kecepatan" (0 sampai 50 Hz).
+
+keadaan: diam, maju, mundur, gangguan
+tetap PERCEPATAN = 10 Hz/s
+tetap PERLAMBATAN = 15 Hz/s
+simpan freq = 0 Hz
+
+ada_daya = tegangan L-N > 180 V
+
+jika bukan ada_daya:
+    freq = 0 Hz
+    jadi diam
+atau jika bukan gangguan:
+    target = slider "kecepatan" * 1 Hz
+    jika masukan RUN dan bukan masukan REV:
+        freq = ramp(freq, target, PERCEPATAN)
+        jadi maju
+    atau jika masukan REV dan bukan masukan RUN:
+        freq = ramp(freq, target, PERCEPATAN)
+        jadi mundur
+    selain itu:
+        freq = ramp(freq, 0 Hz, PERLAMBATAN)
+        jika freq == 0 Hz:
+            jadi diam
+
+# V/f konstan: 400 V di 50 Hz.
+volt = 400 V * freq / 50 Hz
+jika mundur:
+    keluarkan volt, freq di U W V
+selain itu:
+    keluarkan volt, freq di U V W
+
+# Arus keluaran terlalu besar: gangguan, dan harus di-reset dengan klik.
+jika arus U-V > 20 A:
+    jadi gangguan
+    freq = 0 Hz
+
+saat diklik:
+    jika gangguan:
+        jadi diam
+
+tampil "{bulat(freq, 1)}" di layar 1
+tampil keadaan di layar 2
+gambar ikut keadaan

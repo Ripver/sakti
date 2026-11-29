@@ -1,0 +1,31 @@
+# Operasi tingkat rendah: bit, register, dan bilangan lebar tetap, seperti di assembly atau mikrokontroler.
+
+# Register status 8 bit: bit 0 = RUN, bit 1 = FAULT, bit 2 = READY
+tetap RUN = 0
+tetap FAULT = 1
+tetap READY = 2
+
+status = 0b0000_0000
+status = setel_bit(status, READY)
+status = setel_bit(status, RUN)
+tulis("status:", bin(status, 8), hex(status, 2))
+
+jika bit(status, RUN) dan bukan bit(status, FAULT):
+    tulis("Mesin jalan tanpa gangguan")
+
+# Masker dan geser
+nibble_atas = (0xA7 >> 4) & 0x0F
+nibble_bawah = 0xA7 & 0x0F
+tulis("0xA7 = nibble", hex(nibble_atas), "dan", hex(nibble_bawah))
+
+# Checksum XOR seperti di protokol serial
+data = [0x02, 0x31, 0x45, 0x7F]
+cek = 0
+untuk byte dalam data:
+    cek = cek xor byte
+tulis("checksum:", hex(cek, 2))
+
+# Bilangan lebar tetap: meluap seperti register sungguhan
+tulis("u8(255 + 1) =", u8(255 + 1))
+tulis("i8(127 + 1) =", i8(127 + 1))
+tulis("i16(0xFFFF) =", i16(0xFFFF))

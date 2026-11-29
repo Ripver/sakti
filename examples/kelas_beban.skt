@@ -1,0 +1,30 @@
+# Kelas dan pewarisan: memodelkan beban listrik.
+
+kelas Beban:
+    fungsi buat(nama, daya, cos_phi = 1):
+        ini.nama = nama
+        ini.daya = daya
+        ini.cos_phi = cos_phi
+
+    fungsi arus(tegangan = 230 V):
+        kembalikan ini.daya / (tegangan * ini.cos_phi)
+
+    fungsi sebagai_teks():
+        kembalikan "{ini.nama} {ini.daya}"
+
+kelas Motor(Beban):
+    fungsi buat(nama, daya, efisiensi, cos_phi = 0.85):
+        induk.buat(nama, daya, cos_phi)
+        ini.efisiensi = efisiensi
+
+    fungsi arus(tegangan = 400 V):
+        # Daya di papan nama motor adalah daya poros; daya listriknya lebih besar.
+        kembalikan ini.daya / (akar(3) * tegangan * ini.cos_phi * ini.efisiensi)
+
+daftar = [Beban("Pemanas", 2 kW), Beban("Lampu TL", 36 W, 0.5), Motor("Pompa", 5.5 kW, 0.89)]
+
+untuk b dalam daftar:
+    tulis(b, "arus", bulat(b.arus(), 2), "(" + jenis(b) + ")")
+
+terbesar = urutkan(daftar, kunci = (b) => nilai(b.arus()), terbalik = benar)[0]
+tulis("Arus terbesar:", terbesar)

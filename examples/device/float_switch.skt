@@ -1,0 +1,19 @@
+# Float switch (pelampung) untuk tandon: kontak NO tersambung saat air penuh, NC saat air kurang.
+# Level air diatur dengan slider "level" (0 sampai 100 %), dengan histeresis supaya pompa tidak hidup-mati terus.
+
+keadaan: kurang, penuh
+tetap ATAS = 90
+tetap BAWAH = 30
+
+level = slider "level"
+
+jika level >= ATAS:
+    jadi penuh
+atau jika level <= BAWAH:
+    jadi kurang
+
+sambung COM ke NO saat penuh
+sambung COM ke NC saat kurang
+
+tampil "{bulat(level)} %" di layar 1
+gambar ikut keadaan

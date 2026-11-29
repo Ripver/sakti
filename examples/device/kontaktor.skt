@@ -1,0 +1,17 @@
+# Kontaktor 3 kutub dengan kontak bantu 13-14 (NO) dan 21-22 (NC), koil 230 V AC di A1-A2.
+
+keadaan: lepas, narik
+
+# Koil menarik di atas 85 % tegangan nominal, dan baru melepas di bawah 60 % (histeresis, seperti aslinya).
+jika tegangan A1-A2 >= 0.85 * 230 V:
+    jadi narik
+atau jika tegangan A1-A2 < 0.6 * 230 V:
+    jadi lepas
+
+sambung 1 ke 2 saat narik
+sambung 3 ke 4 saat narik
+sambung 5 ke 6 saat narik
+sambung 13 ke 14 saat narik
+sambung 21 ke 22 saat lepas
+
+gambar ikut keadaan

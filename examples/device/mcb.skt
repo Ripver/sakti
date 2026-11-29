@@ -1,0 +1,30 @@
+# MCB 1 kutub 10 A dengan trip magnetik (hubung singkat) dan trip termal (beban lebih).
+# Terminal: 1 (atas, masuk) dan 2 (bawah, keluar).
+
+keadaan: mati, nyala, trip
+tetap RATING = 10 A
+simpan panas = 0
+
+saat diklik:
+    jika nyala:
+        jadi mati
+    selain itu:
+        # Dari mati atau trip, klik menyalakan kembali.
+        jadi nyala
+        panas = 0
+
+# Kontak hanya tersambung saat nyala. Solver yang mengalirkan arusnya.
+sambung 1 ke 2 saat nyala
+
+I = arus 1-2
+
+# Hubung singkat: lebih dari 5 kali rating, trip seketika.
+jika I > 5 * RATING:
+    jadi trip
+
+# Beban lebih: bimetal memanas sebanding I² di atas rating, dan mendingin kalau di bawahnya.
+panas = batasi(panas + ((I / RATING) ^ 2 - 1) * nilai(dt), 0, 100)
+jika panas > 30:
+    jadi trip
+
+gambar ikut keadaan

@@ -1,0 +1,21 @@
+# Pengendali suhu PID dengan model pemanas di dalamnya.
+# Setpoint diatur dengan slider "setpoint" (derajat Celsius). Keluaran: relay SSR di terminal OUT1-OUT2 dengan PWM.
+
+simpan pengatur = PID(4, 0.2, 1, min = 0, max = 100)
+simpan suhu = 25            # model: suhu air di dalam tangki
+simpan fase = 0 s           # posisi di dalam siklus PWM
+tetap SIKLUS = 2 s
+
+setpoint = slider "setpoint"
+daya_persen = pengatur.hitung(setpoint, suhu)
+
+# PWM: SSR menyala sebagian dari setiap siklus 2 detik, sebanding daya_persen.
+fase = (fase + dt) mod SIKLUS
+ssr_nyala = fase < SIKLUS * daya_persen / 100
+sambung OUT1 ke OUT2 saat ssr_nyala
+
+# Model tangki: dipanaskan sebanding daya, mendingin sebanding selisih dengan suhu ruangan.
+suhu = suhu + (daya_persen * 0.02 - (suhu - 25) * 0.01) * nilai(dt)
+
+tampil "PV {bulat(suhu, 1)}" di layar 1
+tampil "SV {bulat(setpoint, 1)}" di layar 2

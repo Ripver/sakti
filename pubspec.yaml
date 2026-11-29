@@ -1,0 +1,14 @@
+name: sakti
+description: Sakti, an easy programming language with Indonesian and English keywords, units on numbers, and a device layer for electrical simulators.
+version: 0.1.0
+repository: https://github.com/Ripver/sakti
+
+environment:
+  sdk: ^3.6.0
+
+executables:
+  sakti: sakti
+
+dev_dependencies:
+  lints: ^5.0.0
+  test: ^1.25.0

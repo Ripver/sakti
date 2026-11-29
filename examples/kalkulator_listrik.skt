@@ -1,0 +1,35 @@
+# Kalkulator listrik: arus beban, pemilihan MCB, dan jatuh tegangan kabel.
+
+fungsi arus_satu_fasa(daya, tegangan = 230 V, cos_phi = 0.85):
+    kembalikan daya / (tegangan * cos_phi)
+
+fungsi arus_tiga_fasa(daya, tegangan = 400 V, cos_phi = 0.85):
+    kembalikan daya / (akar(3) * tegangan * cos_phi)
+
+fungsi pilih_mcb(arus):
+    # Rating MCB yang umum dijual, dari kecil ke besar
+    untuk rating dalam [2 A, 4 A, 6 A, 10 A, 16 A, 20 A, 25 A, 32 A, 40 A, 50 A, 63 A]:
+        jika rating >= arus * 1.25:
+            kembalikan rating
+    kembalikan kosong
+
+beban = {"Lampu ruang tamu": 60 W, "Kulkas": 150 W, "AC 1 PK": 840 W, "Pompa air": 250 W}
+
+total = 0 W
+untuk nama, daya dalam beban:
+    tulis("{nama}: {daya}, arus {bulat(arus_satu_fasa(daya), 2)}")
+    total += daya
+
+arus_total = arus_satu_fasa(total)
+tulis("Total {total}, arus {bulat(arus_total, 2)}, MCB yang cocok {pilih_mcb(arus_total)}")
+
+motor = 7.5 kW
+tulis("Motor 3 fasa {motor}: arus {bulat(arus_tiga_fasa(motor), 1)}, MCB {pilih_mcb(arus_tiga_fasa(motor))}")
+
+# Jatuh tegangan kabel tembaga: R = rho * panjang * 2 / luas
+rho = 0.0175        # ohm mm2 per meter
+panjang = 30        # meter
+luas = 2.5          # mm2
+R = rho * panjang * 2 / luas * 1 Ω
+jatuh = arus_total * R
+tulis("Jatuh tegangan {bulat(jatuh, 2)} ({bulat(jatuh / 230 V * 100, 2)} %)")

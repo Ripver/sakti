@@ -1,0 +1,25 @@
+# Timer tunda nyala (on-delay): kontak 15-18 menutup setelah koil A1-A2 diberi tegangan selama waktu yang diatur.
+# Waktunya diatur dengan dial "waktu" di badan timer (dalam detik).
+
+keadaan: diam, menghitung, habis
+simpan berjalan = 0 s
+
+ada_tegangan = tegangan A1-A2 > 180 V
+
+jika bukan ada_tegangan:
+    jadi diam
+    berjalan = 0 s
+atau jika diam:
+    jadi menghitung
+
+jika menghitung:
+    berjalan += dt
+    jika berjalan >= slider "waktu" * 1 s:
+        jadi habis
+
+sambung 15 ke 18 saat habis
+sambung 15 ke 16 saat bukan habis
+
+sisa = batasi(slider "waktu" * 1 s - berjalan, 0 s, 1000 s)
+tampil "{bulat(sisa, 1)}" di layar 1
+gambar ikut keadaan

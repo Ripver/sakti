@@ -1,0 +1,25 @@
+# The same 10 A MCB as mcb.skt, written with English keywords.
+
+states: off, on, tripped
+const RATING = 10 A
+var heat = 0
+
+when clicked:
+    if on:
+        become off
+    else:
+        become on
+        heat = 0
+
+connect 1 to 2 while on
+
+I = current 1-2
+
+if I > 5 * RATING:
+    become tripped
+
+heat = clamp(heat + ((I / RATING) ^ 2 - 1) * value(dt), 0, 100)
+if heat > 30:
+    become tripped
+
+image follows state

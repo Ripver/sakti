@@ -1,0 +1,12 @@
+# Changelog
+
+## 0.1.0
+
+First release.
+
+- The language: variables, constants, numbers with units, text with interpolation, lists, maps, `jika`/`if`, `pilih`/`match`, loops, functions with defaults and named arguments, short functions, closures, classes with inheritance, `coba`/`try`, bitwise operations and fixed-width integers.
+- Indonesian and English keywords, which can be mixed.
+- The device layer: states, click, press, release, start and enter handlers, edge-triggered conditions, timers, contacts, readings, inputs, sliders, outputs, screens and pictures.
+- A standard library for maths, text, lists, maps, units, ramps, filters, curve interpolation and a PID controller.
+- The `sakti` command: run, check, and simulate a device.
+- Documentation in Indonesian, with every sample tested.

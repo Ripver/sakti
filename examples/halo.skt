@@ -1,0 +1,12 @@
+# Program pertama: menulis teks, menghitung, dan memakai satuan.
+tulis("Halo, Sakti!")
+
+nama = "Rifqi"
+tulis("Selamat datang, {nama}.")
+
+# Hukum Ohm dengan satuan
+tegangan = 12 V
+hambatan = 470 Ω
+arus = tegangan / hambatan
+tulis("Arus yang mengalir:", bulat(arus, 2))
+tulis("Daya yang dibuang resistor:", bulat(tegangan * arus, 3))

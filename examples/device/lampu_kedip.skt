@@ -1,0 +1,21 @@
+# Lampu kedip (flasher) dengan dua mode: kedip pelan dan kedip cepat, diganti dengan klik.
+
+keadaan: padam, terang
+simpan cepat = salah
+
+saat diklik:
+    cepat = bukan cepat
+
+setiap 250 ms:
+    jika cepat:
+        jadi terang jika padam selain itu padam
+
+setiap 1 s:
+    jika bukan cepat:
+        jadi terang jika padam selain itu padam
+
+ada_daya = tegangan X1-X2 > 20 V
+jika bukan ada_daya:
+    jadi padam
+
+gambar ikut keadaan

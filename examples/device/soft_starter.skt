@@ -1,0 +1,49 @@
+# Soft starter: tegangan ke motor naik mengikuti kurva selama waktu start, lalu kontak bypass menutup.
+# Masukan L1 L2 L3, keluaran T1 T2 T3, perintah start di terminal START.
+
+keadaan: diam, start, jalan, stop
+tetap WAKTU_START = 8 s
+tetap WAKTU_STOP = 4 s
+simpan t = 0 s
+
+# Kurva tegangan start: mulai 30 %, naik cepat lalu melandai, sampai 100 %.
+tetap KURVA = [[0 s, 30], [2 s, 55], [5 s, 85], [8 s, 100]]
+
+perintah = masukan START
+
+jika perintah dan (diam atau stop):
+    jadi start
+    t = 0 s
+atau jika bukan perintah dan (start atau jalan):
+    jadi stop
+    t = 0 s
+
+jika start:
+    t += dt
+    persen = interpolasi(KURVA, t)
+    jika t >= WAKTU_START:
+        jadi jalan
+atau jika jalan:
+    persen = 100
+atau jika stop:
+    t += dt
+    persen = batasi(100 - nilai(t / WAKTU_STOP) * 100, 0, 100)
+    jika t >= WAKTU_STOP:
+        jadi diam
+selain itu:
+    persen = 0
+
+jika jalan:
+    # Bypass: keluaran tersambung langsung ke masukan.
+    sambung L1 ke T1
+    sambung L2 ke T2
+    sambung L3 ke T3
+selain itu:
+    sambung L1 ke T1 saat salah
+    sambung L2 ke T2 saat salah
+    sambung L3 ke T3 saat salah
+    jika persen > 0:
+        keluarkan 400 V * persen / 100, 50 Hz di T1 T2 T3
+
+tampil "{bulat(persen)} %" di layar 1
+gambar ikut keadaan
