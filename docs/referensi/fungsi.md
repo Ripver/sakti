@@ -1,7 +1,6 @@
 ---
 title: Fungsi bawaan
-parent: Referensi
-nav_order: 2
+ref: functions
 ---
 
 # Fungsi bawaan

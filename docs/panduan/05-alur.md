@@ -1,7 +1,6 @@
 ---
 title: 5. Alur
-parent: Panduan
-nav_order: 5
+ref: g05
 ---
 
 # Alur

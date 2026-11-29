@@ -1,0 +1,80 @@
+id:
+  title: "Sakti: bahasa pemrograman yang dibaca seperti kalimat"
+  eyebrow: Bahasa pemrograman · v0.1
+  hero: ["Ditulis", "seperti", "kalimat,", "dijalankan", "seperti", "program."]
+  lead: Sakti memakai kata kunci bahasa Indonesia atau Inggris, menghitung angka beserta satuannya, dan punya perintah untuk membuat device di simulator listrik.
+  cta_learn: Mulai belajar
+  cta_try: Coba di browser
+  meta: MIT · interpreter dalam Dart · berjalan juga di halaman ini
+  s1_title: Satu program, dua bahasa
+  s1_text: Setiap kata kunci punya bentuk Indonesia dan Inggris dengan arti yang sama. Keduanya boleh dicampur dalam satu file.
+  s1_group: Bahasa kata kunci
+  s2_title: Angka yang tahu satuannya
+  s2_text: Satuan ikut dihitung dan ditampilkan dengan awalan yang pas. Menjumlahkan ampere dengan volt adalah kesalahan, dan Sakti mengatakannya.
+  s2_current: Arus
+  s2_resistance: Hambatan
+  s2_wrong: Coba jumlahkan arus dengan tegangan
+  s3_title: Program untuk sebuah device
+  s3_text: Ini MCB 10 A yang ditulis dengan Sakti, dan sedang berjalan di halaman ini. Klik untuk menyalakan, lalu naikkan arusnya.
+  s3_panel: Simulasi MCB
+  s3_state: Keadaan
+  s3_load: Arus beban
+  s3_heat: Panas bimetal
+  s3_click: Klik MCB
+  s4_title: Coba sendiri
+  s4_text: Tulis program dan jalankan. Semua dihitung oleh interpreter Sakti di browser-mu, tanpa server.
+  s4_examples: Contoh
+  s4_run: Jalankan
+  s4_code: Kode Sakti
+  s5_title: Isi bahasanya
+  spec:
+    - [Dasar, /panduan/01-dasar.html, "variabel, konstanta, blok dengan indentasi"]
+    - [Tipe data, /panduan/02-tipe-data.html, "angka, teks, boolean, kosong, list, map"]
+    - [Satuan, /panduan/03-satuan.html, "A, V, W, Ω, s, Hz, J, F, H dan awalannya"]
+    - [Alur, /panduan/05-alur.html, "jika, atau jika, selain itu, pilih"]
+    - [Perulangan, /panduan/06-perulangan.html, "selama, untuk, ulangi, berhenti, lanjut"]
+    - [Fungsi, /panduan/07-fungsi.html, "nilai bawaan, argumen bernama, closure"]
+    - [Kelas, /panduan/10-kelas.html, "konstruktor, method, pewarisan"]
+    - [Error, /panduan/11-error.html, "coba, tangkap, lempar, pastikan"]
+    - [Tingkat rendah, /panduan/12-tingkat-rendah.html, "heksadesimal, operasi bit, u8 sampai i32"]
+    - [Device, /panduan/13-device.html, "keadaan, kontak, pembacaan, keluaran, timer"]
+en:
+  title: "Sakti: a programming language that reads like sentences"
+  eyebrow: Programming language · v0.1
+  hero: ["Written", "like", "sentences,", "run", "like", "programs."]
+  lead: Sakti takes its keywords in Indonesian or English, calculates with numbers and their units, and has statements for writing the devices of an electrical simulator.
+  cta_learn: Start learning
+  cta_try: Try it in the browser
+  meta: MIT · interpreter written in Dart · also running on this page
+  s1_title: One program, two languages
+  s1_text: Every keyword has an Indonesian and an English form with the same meaning. Both can be mixed in one file.
+  s1_group: Keyword language
+  s2_title: Numbers that know their units
+  s2_text: Units are carried through the arithmetic and shown with a fitting prefix. Adding amperes to volts is a mistake, and Sakti says so.
+  s2_current: Current
+  s2_resistance: Resistance
+  s2_wrong: Try adding a current to a voltage
+  s3_title: A program for a device
+  s3_text: This is a 10 A circuit breaker written in Sakti, running on this page. Click to switch it on, then raise the current.
+  s3_panel: Breaker simulation
+  s3_state: State
+  s3_load: Load current
+  s3_heat: Bimetal heat
+  s3_click: Click the breaker
+  s4_title: Try it yourself
+  s4_text: Write a program and run it. The Sakti interpreter does the work in your browser, with no server.
+  s4_examples: Example
+  s4_run: Run
+  s4_code: Sakti code
+  s5_title: What the language has
+  spec:
+    - [Basics, /en/guide/01-basics.html, "variables, constants, blocks by indentation"]
+    - [Data types, /en/guide/02-data-types.html, "numbers, text, booleans, none, lists, maps"]
+    - [Units, /en/guide/03-units.html, "A, V, W, Ω, s, Hz, J, F, H and their prefixes"]
+    - [Control flow, /en/guide/05-flow.html, "if, elif, else, match"]
+    - [Loops, /en/guide/06-loops.html, "while, for, repeat, break, continue"]
+    - [Functions, /en/guide/07-functions.html, "default values, named arguments, closures"]
+    - [Classes, /en/guide/10-classes.html, "constructors, methods, inheritance"]
+    - [Errors, /en/guide/11-errors.html, "try, catch, throw, assert"]
+    - [Low-level work, /en/guide/12-low-level.html, "hexadecimal, bit operations, u8 to i32"]
+    - [Devices, /en/guide/13-devices.html, "states, contacts, readings, outputs, timers"]

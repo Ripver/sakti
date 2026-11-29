@@ -1,7 +1,6 @@
 ---
 title: 4. Operator
-parent: Panduan
-nav_order: 4
+ref: g04
 ---
 
 # Operator

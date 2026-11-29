@@ -4,7 +4,10 @@
 
 - A logo.
 - A new home page for the website, with a playground and live demos that run the interpreter compiled to JavaScript (`web/sakti_web.dart`).
-- The documentation pages use the same colours and fonts as the home page.
+- The documentation has its own layout in place of the Just the Docs theme: a sidebar, search, contents for each page, copy buttons and previous/next links.
+- The whole site is in English too (`docs/en/`), with a language switch on every page. English pages write their examples with English keywords.
+- `runSakti` and the browser build take an `english` option, which prints `true`, `false`, `none` and type names in English.
+- `README.id.md`, an Indonesian README.
 
 ## 0.1.0
 

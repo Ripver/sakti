@@ -1,7 +1,6 @@
 ---
 title: Pengantar
-nav_order: 1
-permalink: /pengantar.html
+ref: intro
 ---
 
 # Sakti

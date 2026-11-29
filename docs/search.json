@@ -1,0 +1,27 @@
+---
+layout: null
+sitemap: false
+---
+{%- assign first = true -%}
+[
+{%- for p in site.pages -%}
+{%- if p.ref and p.ref != "home" -%}
+{%- if p.url contains "/en/" -%}{%- assign plang = "en" -%}{%- else -%}{%- assign plang = "id" -%}{%- endif -%}
+{%- assign html = p.content | markdownify -%}
+{%- assign parts = html | split: "<h2" -%}
+{%- for part in parts -%}
+{%- if forloop.first -%}
+{%- assign section = "" -%}{%- assign anchor = "" -%}{%- assign rest = part -%}
+{%- else -%}
+{%- assign anchor = part | split: 'id="' | slice: 1 | first | split: '"' | first -%}
+{%- assign head = part | split: "</h2>" | first -%}
+{%- assign section = head | split: ">" | slice: 1, 9 | join: ">" | strip_html | strip -%}
+{%- assign rest = part | split: "</h2>" | slice: 1, 999 | join: " " -%}
+{%- endif -%}
+{%- assign text = rest | strip_html | normalize_whitespace | truncate: 600, "" -%}
+{%- unless first -%},{%- endunless -%}{%- assign first = false %}
+{"lang":{{ plang | jsonify }},"url":{{ p.url | jsonify }},"title":{{ p.title | jsonify }},"section":{{ section | jsonify }},"anchor":{{ anchor | jsonify }},"text":{{ text | jsonify }}}
+{%- endfor -%}
+{%- endif -%}
+{%- endfor %}
+]

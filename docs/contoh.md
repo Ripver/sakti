@@ -1,6 +1,6 @@
 ---
 title: Contoh
-nav_order: 5
+ref: examples
 ---
 
 # Contoh

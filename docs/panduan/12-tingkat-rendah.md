@@ -1,7 +1,6 @@
 ---
 title: 12. Tingkat rendah
-parent: Panduan
-nav_order: 12
+ref: g12
 ---
 
 # Tingkat rendah

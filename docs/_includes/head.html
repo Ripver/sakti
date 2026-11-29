@@ -1,0 +1,18 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="{{ include.description | default: site.description }}">
+<link rel="icon" href="{{ '/favicon.ico' | relative_url }}" sizes="any">
+<link rel="icon" href="{{ '/assets/images/sakti-icon.svg' | relative_url }}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{ '/assets/images/sakti-icon-180.png' | relative_url }}">
+<meta property="og:title" content="{{ include.title }}">
+<meta property="og:description" content="{{ include.description | default: site.description }}">
+<meta property="og:image" content="{{ '/assets/images/social-preview.png' | absolute_url }}">
+<meta name="twitter:card" content="summary_large_image">
+{%- assign twins = site.pages | where: "ref", page.ref -%}
+{%- for p in twins %}
+<link rel="alternate" hreflang="{% if p.url contains '/en/' %}en{% else %}id{% endif %}" href="{{ p.url | absolute_url }}">
+{%- endfor %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">

@@ -1,7 +1,6 @@
 ---
 title: 9. Teks
-parent: Panduan
-nav_order: 9
+ref: g09
 ---
 
 # Teks

@@ -1,0 +1,46 @@
+id:
+  home: /
+  docs_home: /pengantar.html
+  nav_start: Memulai
+  nav_start_url: /mulai.html
+  nav_guide: Panduan
+  nav_guide_url: /panduan/
+  nav_reference: Referensi
+  nav_reference_url: /referensi/
+  nav_try: Coba
+  skip: Langsung ke isi
+  menu: Menu
+  search: Cari di dokumentasi
+  search_empty: Tidak ada yang cocok.
+  prev: Sebelumnya
+  next: Berikutnya
+  edit: Sunting halaman ini di GitHub
+  on_this_page: Di halaman ini
+  copy: Salin
+  copied: Tersalin
+  switch_label: Bahasa
+  footer: Dirilis dengan lisensi MIT. Dibuat untuk
+  page_title_suffix: Sakti
+en:
+  home: /en/
+  docs_home: /en/introduction.html
+  nav_start: Get started
+  nav_start_url: /en/start.html
+  nav_guide: Guide
+  nav_guide_url: /en/guide/
+  nav_reference: Reference
+  nav_reference_url: /en/reference/
+  nav_try: Try it
+  skip: Skip to content
+  menu: Menu
+  search: Search the docs
+  search_empty: Nothing matches.
+  prev: Previous
+  next: Next
+  edit: Edit this page on GitHub
+  on_this_page: On this page
+  copy: Copy
+  copied: Copied
+  switch_label: Language
+  footer: Released under the MIT license. Made for
+  page_title_suffix: Sakti

@@ -122,9 +122,10 @@ class _Timer {
 }
 
 /// Runs a whole Sakti program from the top (not a device) and returns what it printed.
-List<String> runSakti(String source, {int maxSteps = 20000000}) {
+/// With [english], values print in English (`true`, `none`, `text`) instead of Indonesian.
+List<String> runSakti(String source, {int maxSteps = 20000000, bool english = false}) {
   final host = ConsoleHost();
-  Interpreter(host: host, maxSteps: maxSteps).run(source);
+  Interpreter(host: host, maxSteps: maxSteps, english: english).run(source);
   return host.printed;
 }
 

@@ -1,7 +1,6 @@
 ---
 title: 8. List dan map
-parent: Panduan
-nav_order: 8
+ref: g08
 ---
 
 # List dan map

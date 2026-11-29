@@ -1,7 +1,6 @@
 ---
 title: 2. Tipe data
-parent: Panduan
-nav_order: 2
+ref: g02
 ---
 
 # Tipe data

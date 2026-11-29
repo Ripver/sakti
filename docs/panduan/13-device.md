@@ -1,7 +1,6 @@
 ---
 title: 13. Membuat device
-parent: Panduan
-nav_order: 13
+ref: g13
 ---
 
 # Membuat device

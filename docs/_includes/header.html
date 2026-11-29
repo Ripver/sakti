@@ -1,0 +1,43 @@
+{%- assign t = site.data.i18n[page.lang] -%}
+{%- assign twins = site.pages | where: "ref", page.ref -%}
+{%- assign twin = nil -%}
+{%- for p in twins -%}{%- unless p.url == page.url -%}{%- assign twin = p -%}{%- endunless -%}{%- endfor -%}
+{%- if page.lang == "en" -%}{%- assign other_home = "/" -%}{%- else -%}{%- assign other_home = "/en/" -%}{%- endif -%}
+{%- if twin -%}{%- assign twin_url = twin.url -%}{%- else -%}{%- assign twin_url = other_home -%}{%- endif -%}
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="sakti-mark" viewBox="0 0 1400 1400">
+    <g fill="none" stroke="currentColor" stroke-width="92" stroke-linejoin="round">
+      <path d="M1099 195 H672 A324 324 0 0 0 672 843"/>
+      <path d="M1099 379 H672 A140 140 0 0 0 599.16 638.56 L800.84 761.44 A140 140 0 0 1 728 1021 H301"/>
+      <path d="M301 1205 H728 A324 324 0 0 0 728 557"/>
+    </g>
+  </symbol>
+</svg>
+<a class="skip" href="#isi">{{ t.skip }}</a>
+<header class="top{% if include.wide %} top-wide{% endif %}">
+  <div class="top-left">
+    {%- if include.menu %}
+    <button type="button" class="menu-btn" id="menu-btn" aria-controls="sidebar" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="sr">{{ t.menu }}</span>
+    </button>
+    {%- endif %}
+    <a class="brand" href="{{ t.home | relative_url }}">
+      <svg class="brand-mark" viewBox="0 0 1400 1400" aria-hidden="true"><use href="#sakti-mark"/></svg>
+      <span>Sakti</span>
+    </a>
+  </div>
+  <nav class="top-nav" aria-label="{% if page.lang == 'en' %}Main{% else %}Utama{% endif %}">
+    <a href="{{ t.nav_start_url | relative_url }}"{% if page.ref == "start" %} aria-current="page"{% endif %}>{{ t.nav_start }}</a>
+    <a href="{{ t.nav_guide_url | relative_url }}"{% if page.url contains "/panduan/" or page.url contains "/guide/" %} aria-current="page"{% endif %}>{{ t.nav_guide }}</a>
+    <a href="{{ t.nav_reference_url | relative_url }}"{% if page.url contains "/referensi/" or page.url contains "/reference/" %} aria-current="page"{% endif %}>{{ t.nav_reference }}</a>
+    <a href="{{ t.home | relative_url }}#coba">{{ t.nav_try }}</a>
+    <a href="https://github.com/Ripver/sakti">GitHub</a>
+  </nav>
+  <div class="lang" role="group" aria-label="{{ t.switch_label }}">
+    {%- if page.lang == "en" %}
+    <a href="{{ twin_url | relative_url }}" hreflang="id" lang="id" data-lang-link>ID</a><span aria-current="true">EN</span>
+    {%- else %}
+    <span aria-current="true">ID</span><a href="{{ twin_url | relative_url }}" hreflang="en" lang="en" data-lang-link>EN</a>
+    {%- endif %}
+  </div>
+</header>

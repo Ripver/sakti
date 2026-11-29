@@ -1,0 +1,59 @@
+# The sidebar, in reading order. "ref" matches the page's front matter, so the language switch finds its twin.
+id:
+  - title: Pengantar
+    url: /pengantar.html
+  - title: Memulai
+    url: /mulai.html
+  - title: Panduan
+    url: /panduan/
+    items:
+      - { title: "1. Dasar", url: /panduan/01-dasar.html }
+      - { title: "2. Tipe data", url: /panduan/02-tipe-data.html }
+      - { title: "3. Satuan", url: /panduan/03-satuan.html }
+      - { title: "4. Operator", url: /panduan/04-operator.html }
+      - { title: "5. Alur", url: /panduan/05-alur.html }
+      - { title: "6. Perulangan", url: /panduan/06-perulangan.html }
+      - { title: "7. Fungsi", url: /panduan/07-fungsi.html }
+      - { title: "8. List dan map", url: /panduan/08-koleksi.html }
+      - { title: "9. Teks", url: /panduan/09-teks.html }
+      - { title: "10. Kelas dan objek", url: /panduan/10-kelas.html }
+      - { title: "11. Error", url: /panduan/11-error.html }
+      - { title: "12. Tingkat rendah", url: /panduan/12-tingkat-rendah.html }
+      - { title: "13. Membuat device", url: /panduan/13-device.html }
+  - title: Referensi
+    url: /referensi/
+    items:
+      - { title: "Kata kunci", url: /referensi/kata-kunci.html }
+      - { title: "Fungsi bawaan", url: /referensi/fungsi.html }
+      - { title: "Tata bahasa", url: /referensi/tata-bahasa.html }
+  - title: Contoh
+    url: /contoh.html
+en:
+  - title: Introduction
+    url: /en/introduction.html
+  - title: Getting started
+    url: /en/start.html
+  - title: Guide
+    url: /en/guide/
+    items:
+      - { title: "1. Basics", url: /en/guide/01-basics.html }
+      - { title: "2. Data types", url: /en/guide/02-data-types.html }
+      - { title: "3. Units", url: /en/guide/03-units.html }
+      - { title: "4. Operators", url: /en/guide/04-operators.html }
+      - { title: "5. Control flow", url: /en/guide/05-flow.html }
+      - { title: "6. Loops", url: /en/guide/06-loops.html }
+      - { title: "7. Functions", url: /en/guide/07-functions.html }
+      - { title: "8. Lists and maps", url: /en/guide/08-collections.html }
+      - { title: "9. Text", url: /en/guide/09-text.html }
+      - { title: "10. Classes and objects", url: /en/guide/10-classes.html }
+      - { title: "11. Errors", url: /en/guide/11-errors.html }
+      - { title: "12. Low-level work", url: /en/guide/12-low-level.html }
+      - { title: "13. Writing devices", url: /en/guide/13-devices.html }
+  - title: Reference
+    url: /en/reference/
+    items:
+      - { title: "Keywords", url: /en/reference/keywords.html }
+      - { title: "Built-in functions", url: /en/reference/functions.html }
+      - { title: "Grammar", url: /en/reference/grammar.html }
+  - title: Examples
+    url: /en/examples.html

@@ -1,7 +1,6 @@
 ---
 title: Referensi
-nav_order: 4
-has_children: true
+ref: reference
 ---
 
 # Referensi

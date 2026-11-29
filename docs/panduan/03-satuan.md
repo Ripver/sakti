@@ -1,7 +1,6 @@
 ---
 title: 3. Satuan
-parent: Panduan
-nav_order: 3
+ref: g03
 ---
 
 # Satuan

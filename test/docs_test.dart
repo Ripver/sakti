@@ -3,7 +3,8 @@ import 'dart:io';
 import 'package:sakti/sakti.dart';
 import 'package:test/test.dart';
 
-/// Every ```sakti block in the documentation runs, and when a ```keluaran block follows it, prints exactly that.
+/// Every ```sakti block in the documentation runs, and when a ```keluaran (or ```output) block follows it, prints exactly that.
+/// Pages under docs/en run with English output (`true`, `none`).
 /// ```sakti-device blocks are device programs: they must start and run a few steps without an error.
 void main() {
   final pages = Directory('docs').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.md')).toList()
@@ -14,11 +15,13 @@ void main() {
     for (var i = 0; i < blocks.length; i++) {
       final lang = blocks[i].group(1);
       final code = blocks[i].group(2)!;
-      final name = '${page.path.replaceAll('\\', '/')} blok ${i + 1}';
+      final path = page.path.replaceAll('\\', '/');
+      final english = path.startsWith('docs/en/');
+      final name = '$path blok ${i + 1}';
       if (lang == 'sakti') {
-        final expected = i + 1 < blocks.length && blocks[i + 1].group(1) == 'keluaran' ? blocks[i + 1].group(2)! : null;
+        final expected = i + 1 < blocks.length && const ['keluaran', 'output'].contains(blocks[i + 1].group(1)) ? blocks[i + 1].group(2)! : null;
         test(name, () {
-          final printed = runSakti(code);
+          final printed = runSakti(code, english: english);
           if (expected != null) expect(printed.join('\n'), expected.trimRight(), reason: code);
         });
       } else if (lang == 'sakti-device') {

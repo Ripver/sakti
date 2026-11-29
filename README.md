@@ -7,35 +7,37 @@
 
 <h1 align="center">Sakti</h1>
 
+<p align="center"><b>English</b> · <a href="README.id.md">Bahasa Indonesia</a></p>
+
 Sakti is a programming language written to read like plain sentences. Its keywords come in Indonesian and English, and the two can be mixed in one program. Numbers can carry units (`230 V`, `10 mA`, `50 Hz`), and Sakti checks them. A device layer lets a program describe how a component of an electrical simulator behaves: its states, which of its contacts are closed, what it reads from the circuit, what it puts out, and what its screen shows.
 
 Sakti was made for [BuildWire](https://github.com/Ripver/buildwire), a simulator for control panels and PLCs, so that its users can program their own devices. The interpreter is a plain Dart package and has no dependency on BuildWire or Flutter.
 
-**Documentation and a live playground (Indonesian): [ripver.github.io/sakti](https://ripver.github.io/sakti/)**
+**Documentation and a live playground: [English](https://ripver.github.io/sakti/en/) · [Bahasa Indonesia](https://ripver.github.io/sakti/)**
 
 ```
 # A 10 A circuit breaker: trips at once on a short circuit, and slowly on overload
-keadaan: mati, nyala, trip
-simpan panas = 0
+states: off, on, tripped
+var heat = 0
 
-saat diklik:
-    jika nyala: jadi mati
-    selain itu:
-        jadi nyala
-        panas = 0
+when clicked:
+    if on: become off
+    else:
+        become on
+        heat = 0
 
-sambung 1 ke 2 saat nyala
+connect 1 to 2 while on
 
-jika arus 1-2 > 50 A:
-    jadi trip
-panas = batasi(panas + ((arus 1-2 / 10 A) ^ 2 - 1) * nilai(dt), 0, 100)
-jika panas > 30:
-    jadi trip
+if current 1-2 > 50 A:
+    become tripped
+heat = clamp(heat + ((current 1-2 / 10 A) ^ 2 - 1) * value(dt), 0, 100)
+if heat > 30:
+    become tripped
 
-gambar ikut keadaan
+image follows state
 ```
 
-The same program with English keywords is in [`examples/device/mcb_english.skt`](examples/device/mcb_english.skt).
+The same program with Indonesian keywords is in [`examples/device/mcb.skt`](examples/device/mcb.skt).
 
 ## What the language has
 
@@ -59,13 +61,13 @@ Programs cannot touch files or the network. A program that loops forever, or rec
 git clone https://github.com/Ripver/sakti
 cd sakti
 dart pub get
-dart run bin/sakti.dart jalankan examples/halo.skt
+dart run bin/sakti.dart run examples/halo.skt
 ```
 
 | Command | What it does |
 |---|---|
-| `sakti jalankan file.skt` (`run`) | runs a program |
-| `sakti cek file.skt` (`check`) | checks the syntax without running |
+| `sakti run file.skt` (`jalankan`) | runs a program |
+| `sakti check file.skt` (`cek`) | checks the syntax without running |
 | `sakti device file.skt 5` | runs a device program for 5 simulated seconds without a circuit |
 
 ## Using Sakti from Dart
@@ -77,7 +79,8 @@ import 'package:sakti/sakti.dart';
 
 void main() {
   // A whole program
-  print(runSakti('tulis(12 V / 470 Ω)'));    // [25.5319 mA]
+  print(runSakti('print(12 V / 470 Ω)'));    // [25.5319 mA]
+  print(runSakti('print(1 > 0)', english: true));    // [true]
 
   // A device, stepped by a simulator
   final host = ConsoleHost();
@@ -93,7 +96,7 @@ A simulator implements `SaktiHost` to supply readings and receive what the devic
 
 ## The website
 
-The site in `docs/` is built by GitHub Pages. Its playground and demos run the real interpreter, compiled to JavaScript:
+The site in `docs/` is built by GitHub Pages, in Indonesian (`docs/`) and English (`docs/en/`). Its playground and demos run the real interpreter, compiled to JavaScript:
 
 ```
 dart compile js -O2 -o docs/assets/js/sakti.js web/sakti_web.dart
@@ -105,7 +108,7 @@ dart compile js -O2 -o docs/assets/js/sakti.js web/sakti_web.dart
 dart test
 ```
 
-The tests cover the language, the device runtime, every example, and every code sample in the documentation: each ```` ```sakti ```` block in `docs/` is run and its output compared with the ```` ```keluaran ```` block after it.
+The tests cover the language, the device runtime, every example, and every code sample in the documentation, in both languages: each ```` ```sakti ```` block in `docs/` is run and its output compared with the ```` ```keluaran ```` or ```` ```output ```` block after it.
 
 ## License
 

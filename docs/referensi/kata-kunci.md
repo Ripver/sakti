@@ -1,7 +1,6 @@
 ---
 title: Kata kunci
-parent: Referensi
-nav_order: 1
+ref: keywords
 ---
 
 # Kata kunci

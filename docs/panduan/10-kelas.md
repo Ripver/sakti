@@ -1,7 +1,6 @@
 ---
 title: 10. Kelas dan objek
-parent: Panduan
-nav_order: 10
+ref: g10
 ---
 
 # Kelas dan objek

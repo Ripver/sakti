@@ -1,7 +1,6 @@
 ---
 title: 6. Perulangan
-parent: Panduan
-nav_order: 6
+ref: g06
 ---
 
 # Perulangan

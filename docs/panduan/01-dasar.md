@@ -1,7 +1,6 @@
 ---
 title: 1. Dasar
-parent: Panduan
-nav_order: 1
+ref: g01
 ---
 
 # Dasar

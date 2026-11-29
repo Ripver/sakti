@@ -1,0 +1,89 @@
+<!doctype html>
+{%- assign t = site.data.i18n[page.lang] -%}
+{%- assign nav = site.data.nav[page.lang] -%}
+{%- comment -%} Reading order, for the previous and next links. {%- endcomment -%}
+{%- assign order = "" -%}
+{%- for item in nav -%}
+  {%- assign order = order | append: item.url | append: "|" | append: item.title | append: "~" -%}
+  {%- for sub in item.items -%}{%- assign order = order | append: sub.url | append: "|" | append: sub.title | append: "~" -%}{%- endfor -%}
+{%- endfor -%}
+{%- assign order = order | split: "~" -%}
+{%- assign prev = nil -%}{%- assign next = nil -%}{%- assign found = false -%}
+{%- for entry in order -%}
+  {%- assign pair = entry | split: "|" -%}
+  {%- if found and next == nil -%}{%- assign next = pair -%}{%- endif -%}
+  {%- if pair[0] == page.url -%}{%- assign found = true -%}{%- endif -%}
+  {%- unless found -%}{%- assign prev = pair -%}{%- endunless -%}
+{%- endfor -%}
+<html lang="{{ page.lang }}">
+<head>
+  {% capture full_title %}{{ page.title }} · Sakti{% endcapture %}
+  <title>{{ full_title }}</title>
+  {% include head.html title=full_title %}
+  <link rel="stylesheet" href="{{ '/assets/css/docs.css' | relative_url }}">
+</head>
+<body class="docs-page" data-lang="{{ page.lang }}" data-base="{{ site.baseurl }}">
+  {% include header.html menu=true wide=true %}
+
+  <div class="docs">
+    <aside class="sidebar" id="sidebar">
+      <div class="search">
+        <label class="sr" for="search-input">{{ t.search }}</label>
+        <input id="search-input" type="search" placeholder="{{ t.search }}" autocomplete="off" spellcheck="false">
+        <kbd class="search-key" aria-hidden="true">/</kbd>
+        <ol class="search-results" id="search-results" hidden data-empty="{{ t.search_empty }}"></ol>
+      </div>
+      <nav class="side-nav" aria-label="{{ t.nav_guide }}">
+        <ul>
+          {%- for item in nav %}
+          {%- assign open = false -%}
+          {%- if page.url == item.url -%}{%- assign open = true -%}{%- endif -%}
+          {%- for sub in item.items -%}{%- if sub.url == page.url -%}{%- assign open = true -%}{%- endif -%}{%- endfor %}
+          <li class="{% if item.items %}has-items{% endif %}{% if open %} is-open{% endif %}">
+            <a href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.title }}</a>
+            {%- if item.items %}
+            <ul>
+              {%- for sub in item.items %}
+              <li><a href="{{ sub.url | relative_url }}"{% if page.url == sub.url %} aria-current="page"{% endif %}>{{ sub.title }}</a></li>
+              {%- endfor %}
+            </ul>
+            {%- endif %}
+          </li>
+          {%- endfor %}
+        </ul>
+        <span class="side-marker" aria-hidden="true"></span>
+      </nav>
+    </aside>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <main id="isi" class="article-wrap">
+      <article class="article">
+        {{ content }}
+      </article>
+
+      <nav class="pager" aria-label="{{ t.prev }} / {{ t.next }}">
+        {%- if prev and prev[0] != "" %}
+        <a class="pager-link pager-prev" href="{{ prev[0] | relative_url }}"><span>{{ t.prev }}</span>{{ prev[1] }}</a>
+        {%- else %}<span></span>{% endif %}
+        {%- if next and next[0] != "" %}
+        <a class="pager-link pager-next" href="{{ next[0] | relative_url }}"><span>{{ t.next }}</span>{{ next[1] }}</a>
+        {%- endif %}
+      </nav>
+      <p class="edit"><a href="https://github.com/Ripver/sakti/edit/main/docs/{{ page.path }}">{{ t.edit }}</a></p>
+    </main>
+
+    <aside class="toc" aria-label="{{ t.on_this_page }}">
+      <p class="toc-title">{{ t.on_this_page }}</p>
+      <ol id="toc"></ol>
+    </aside>
+  </div>
+
+  {% include footer.html %}
+
+  <script>window.SAKTI_I18N = { copy: {{ t.copy | jsonify }}, copied: {{ t.copied | jsonify }} };</script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="{{ '/assets/js/highlight.js' | relative_url }}"></script>
+  <script src="{{ '/assets/js/docs.js' | relative_url }}"></script>
+</body>
+</html>

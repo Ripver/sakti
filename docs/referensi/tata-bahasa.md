@@ -1,7 +1,6 @@
 ---
 title: Tata bahasa
-parent: Referensi
-nav_order: 3
+ref: grammar
 ---
 
 # Tata bahasa

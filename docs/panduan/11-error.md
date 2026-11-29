@@ -1,7 +1,6 @@
 ---
 title: 11. Error
-parent: Panduan
-nav_order: 11
+ref: g11
 ---
 
 # Error

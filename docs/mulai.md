@@ -1,6 +1,6 @@
 ---
 title: Memulai
-nav_order: 2
+ref: start
 ---
 
 # Memulai

@@ -1,7 +1,6 @@
 ---
 title: 7. Fungsi
-parent: Panduan
-nav_order: 7
+ref: g07
 ---
 
 # Fungsi

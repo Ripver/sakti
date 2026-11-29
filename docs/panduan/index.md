@@ -1,7 +1,6 @@
 ---
 title: Panduan
-nav_order: 3
-has_children: true
+ref: guide
 ---
 
 # Panduan

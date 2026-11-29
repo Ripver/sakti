@@ -1,12 +1,23 @@
 title: Sakti
 description: Bahasa pemrograman yang mudah dibaca, dengan kata kunci Indonesia dan Inggris, angka bersatuan, dan lapisan device untuk simulator listrik.
-remote_theme: just-the-docs/just-the-docs@v0.10.1
+url: https://ripver.github.io
+baseurl: /sakti
+markdown: kramdown
+kramdown:
+  input: GFM
+  syntax_highlighter_opts:
+    disable: true
 plugins:
-  - jekyll-remote-theme
-search_enabled: true
-heading_anchors: true
-color_scheme: sakti
-favicon_ico: "/favicon.ico"
-aux_links:
-  "Sakti di GitHub": "https://github.com/Ripver/sakti"
-footer_content: "Sakti dirilis dengan lisensi MIT."
+  - jekyll-relative-links
+relative_links:
+  enabled: true
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: docs
+      lang: id
+  - scope:
+      path: "en"
+    values:
+      lang: en
