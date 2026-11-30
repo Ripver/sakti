@@ -165,9 +165,7 @@ print(range(5), range(2, 6), range(10, 0, -3))
 A program that keeps going without stopping is halted with a message:
 
 ```text
-Error di baris 2: Program berjalan terlalu lama (lebih dari 20000000 langkah). Mungkin ada perulangan yang tidak pernah berhenti.
+Error on line 2: The program ran too long (more than 20000000 steps). There may be a loop that never stops.
 ```
-
-In English: *error on line 2: the program ran too long (more than 20000000 steps). There may be a loop that never stops.*
 
 In device programs the limit is 200,000 steps for each simulation step, so the simulator never freezes.

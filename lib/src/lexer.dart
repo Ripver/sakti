@@ -199,7 +199,7 @@ class _Lexer {
         indents.removeLast();
         tokens.add(Token(T.dedent, '', line, 1));
       }
-      if (width != indents.last) fail('Indentasi tidak sejajar dengan baris-baris sebelumnya.');
+      if (width != indents.last) fail(tr('Indentasi tidak sejajar dengan baris-baris sebelumnya.', 'The indentation does not line up with the lines before.'));
     }
     return false;
   }
@@ -218,7 +218,7 @@ class _Lexer {
       }
       final radix = kind == 'x' ? 16 : (kind == 'b' ? 2 : 8);
       final parsed = int.tryParse(digits.toString(), radix: radix);
-      if (parsed == null) fail('Angka "${src.substring(start, pos)}" tidak valid.', l, co);
+      if (parsed == null) fail(tr('Angka "${src.substring(start, pos)}" tidak valid.', 'The number "${src.substring(start, pos)}" is not valid.'), l, co);
       value = parsed.toDouble();
     } else {
       final digits = StringBuffer();
@@ -264,8 +264,8 @@ class _Lexer {
     }
 
     while (true) {
-      if (c == -1) fail('String belum ditutup.', l, co);
-      if (!triple && c == 0x0A) fail('String belum ditutup sebelum akhir baris.', l, co);
+      if (c == -1) fail(tr('String belum ditutup.', 'The string is not closed.'), l, co);
+      if (!triple && c == 0x0A) fail(tr('String belum ditutup sebelum akhir baris.', 'The string is not closed before the end of the line.'), l, co);
       if (c == quote && (!triple || (peek() == quote && peek(2) == quote))) {
         advance(triple ? 3 : 1);
         break;
@@ -316,7 +316,7 @@ class _Lexer {
         final expr = StringBuffer();
         var nest = 0;
         while (true) {
-          if (c == -1 || (!triple && c == 0x0A)) fail('"{" di dalam string belum ditutup dengan "}".', el, ec);
+          if (c == -1 || (!triple && c == 0x0A)) fail(tr('"{" di dalam string belum ditutup dengan "}".', 'A "{" inside the string is not closed with "}".'), el, ec);
           if (c == 0x7B) nest++;
           if (c == 0x7D) {
             if (nest == 0) break;
@@ -326,7 +326,7 @@ class _Lexer {
           advance();
         }
         advance();
-        if (expr.toString().trim().isEmpty) fail('"{}" di dalam string kosong.', el, ec);
+        if (expr.toString().trim().isEmpty) fail(tr('"{}" di dalam string kosong.', 'The "{}" inside the string is empty.'), el, ec);
         parts.add(StringPart(expr.toString(), isExpr: true, line: el, column: ec));
         continue;
       }
@@ -364,7 +364,7 @@ class _Lexer {
         return;
       }
     }
-    fail('Karakter "${String.fromCharCode(c)}" tidak dikenal.', l, co);
+    fail(tr('Karakter "${String.fromCharCode(c)}" tidak dikenal.', 'The character "${String.fromCharCode(c)}" is not known.'), l, co);
   }
 
   /// Joins two-word keywords: "selain itu" (else), "atau jika" and "else if" (elif).

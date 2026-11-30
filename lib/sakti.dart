@@ -3,7 +3,7 @@
 library;
 
 export 'src/device.dart' show SaktiDevice, runSakti;
-export 'src/errors.dart' show SaktiError;
+export 'src/errors.dart' show SaktiError, withLanguage;
 export 'src/host.dart' show SaktiHost, ConsoleHost;
 export 'src/interpreter.dart' show Interpreter, SaktiFatal, SaktiThrow;
 export 'src/lexer.dart' show kKeywords;

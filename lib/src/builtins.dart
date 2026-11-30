@@ -1,3 +1,4 @@
+import 'errors.dart';
 import 'dart:math' as math;
 
 import 'interpreter.dart';
@@ -25,7 +26,7 @@ void installSaktiBuiltins(Interpreter it) {
   void arity(List<Object?> args, int min, int max, String name, int line) {
     if (args.length < min || args.length > max) {
       final want = min == max ? '$min' : '$min sampai $max';
-      it.fail('$name butuh $want argumen, diberi ${args.length}.', line);
+      it.fail(tr('$name butuh $want argumen, diberi ${args.length}.', '$name needs $want arguments, and was given ${args.length}.'), line);
     }
   }
 
@@ -41,7 +42,7 @@ void installSaktiBuiltins(Interpreter it) {
     if (v is SList) return v.items;
     if (v is String) return v.split('');
     if (v is SMap) return v.map.keys.toList();
-    it.fail('$name butuh list, bukan ${it.typeName(v)}.', line);
+    it.fail(tr('$name butuh list, bukan ${it.typeName(v)}.', '$name needs a list, not ${it.typeName(v)}.'), line);
   }
 
   // ------------------------------------------------------------------------------------------------ output, types
@@ -57,7 +58,7 @@ void installSaktiBuiltins(Interpreter it) {
     if (v is String) return dimless(v.length.toDouble());
     if (v is SList) return dimless(v.items.length.toDouble());
     if (v is SMap) return dimless(v.map.length.toDouble());
-    it.fail('panjang() butuh teks, list, atau map, bukan ${it.typeName(v)}.', line);
+    it.fail(tr('panjang() butuh teks, list, atau map, bukan ${it.typeName(v)}.', 'length() needs text, a list or a map, not ${it.typeName(v)}.'), line);
   });
   def(['jenis', 'type'], (args, named, line) {
     arity(args, 1, 1, 'jenis', line);
@@ -70,14 +71,14 @@ void installSaktiBuiltins(Interpreter it) {
     if (v is bool) return dimless(v ? 1 : 0);
     if (v is String) {
       final m = RegExp(r'^\s*([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)\s*(\S*)\s*$').firstMatch(v);
-      if (m == null) it.fail('Teks "$v" bukan angka.', line);
+      if (m == null) it.fail(tr('Teks "$v" bukan angka.', 'The text "$v" is not a number.'), line);
       final value = double.parse(m.group(1)!);
       final unit = m.group(2)!;
       if (unit.isEmpty) return dimless(value);
       final (factor, dim) = it.parseUnit(unit, line);
       return SNum(value * factor, dim);
     }
-    it.fail('Tidak bisa mengubah ${it.typeName(v)} menjadi angka.', line);
+    it.fail(tr('Tidak bisa mengubah ${it.typeName(v)} menjadi angka.', '${it.typeName(v)} cannot be turned into a number.'), line);
   });
   def(['teks', 'text', 'str'], (args, named, line) {
     arity(args, 1, 2, 'teks', line);
@@ -121,7 +122,7 @@ void installSaktiBuiltins(Interpreter it) {
 
   Object? extreme(List<Object?> args, int line, bool wantMax, String name) {
     final values = args.length == 1 && args.single is SList ? (args.single as SList).items : args;
-    if (values.isEmpty) it.fail('$name butuh minimal satu nilai.', line);
+    if (values.isEmpty) it.fail(tr('$name butuh minimal satu nilai.', '$name needs at least one value.'), line);
     Object? best = values.first;
     for (final v in values.skip(1)) {
       final bigger = it.binary('-', v, best, line);
@@ -143,7 +144,7 @@ void installSaktiBuiltins(Interpreter it) {
   def(['akar', 'sqrt'], (args, named, line) {
     arity(args, 1, 1, 'akar', line);
     final x = n(args.single, line);
-    if (x.v < 0) it.fail('Akar dari bilangan negatif.', line);
+    if (x.v < 0) it.fail(tr('Akar dari bilangan negatif.', 'The square root of a negative number.'), line);
     return it.binary('^', x, const SNum(0.5), line);
   });
   def(['pangkat', 'pow'], (args, named, line) {
@@ -184,7 +185,7 @@ void installSaktiBuiltins(Interpreter it) {
     if (args.isEmpty) return it.randomUnit();
     final lo = args.length == 2 ? it.integer(args[0], line, 'batas bawah') : 0;
     final hi = it.integer(args.last, line, 'batas atas');
-    if (hi < lo) it.fail('Batas atas acak lebih kecil dari batas bawah.', line);
+    if (hi < lo) it.fail(tr('Batas atas acak lebih kecil dari batas bawah.', 'The upper bound of random is below its lower bound.'), line);
     return dimless(it.randomInt(lo, hi).toDouble());
   });
 
@@ -205,7 +206,7 @@ void installSaktiBuiltins(Interpreter it) {
     arity(args, 2, 2, 'dalam_satuan', line);
     final x = n(args[0], line);
     final (factor, dim) = it.parseUnit(it.text(args[1]), line);
-    if (!x.d.isNone && x.d != dim) it.fail('${x.d} tidak bisa diubah ke ${it.text(args[1])}.', line);
+    if (!x.d.isNone && x.d != dim) it.fail(tr('${x.d} tidak bisa diubah ke ${it.text(args[1])}.', '${x.d} cannot be converted to ${it.text(args[1])}.'), line);
     return dimless(x.v / factor);
   });
   def(['dengan_satuan', 'with_unit'], (args, named, line) {
@@ -236,10 +237,10 @@ void installSaktiBuiltins(Interpreter it) {
   def(['interpolasi', 'interpolate'], (args, named, line) {
     arity(args, 2, 2, 'interpolasi', line);
     final table = args[0];
-    if (table is! SList || table.items.isEmpty) it.fail('interpolasi butuh tabel berupa list pasangan [x, y].', line);
+    if (table is! SList || table.items.isEmpty) it.fail(tr('interpolasi butuh tabel berupa list pasangan [x, y].', 'interpolate needs a table as a list of [x, y] pairs.'), line);
     final points = <(Object?, Object?)>[];
     for (final p in table.items) {
-      if (p is! SList || p.items.length != 2) it.fail('Setiap baris tabel interpolasi harus [x, y].', line);
+      if (p is! SList || p.items.length != 2) it.fail(tr('Setiap baris tabel interpolasi harus [x, y].', 'Each row of an interpolation table must be [x, y].'), line);
       points.add((p.items[0], p.items[1]));
     }
     final x = args[1];
@@ -291,11 +292,11 @@ void installSaktiBuiltins(Interpreter it) {
       end = it.integer(args[1], line, 'batas');
       if (args.length == 3) step = it.integer(args[2], line, 'langkah');
     }
-    if (step == 0) it.fail('Langkah rentang tidak boleh nol.', line);
+    if (step == 0) it.fail(tr('Langkah rentang tidak boleh nol.', 'The range step cannot be zero.'), line);
     final out = <Object?>[];
     for (var i = start; step > 0 ? i < end : i > end; i += step) {
       out.add(dimless(i.toDouble()));
-      if (out.length > 10000000) it.fail('Rentang terlalu besar.', line);
+      if (out.length > 10000000) it.fail(tr('Rentang terlalu besar.', 'The range is too large.'), line);
     }
     return SList(out);
   });
@@ -310,7 +311,7 @@ void installSaktiBuiltins(Interpreter it) {
   def(['rata_rata', 'average', 'mean'], (args, named, line) {
     arity(args, 1, 1, 'rata_rata', line);
     final list = items(args.single, line, 'rata_rata');
-    if (list.isEmpty) it.fail('Rata-rata dari list kosong.', line);
+    if (list.isEmpty) it.fail(tr('Rata-rata dari list kosong.', 'The average of an empty list.'), line);
     Object? total = const SNum(0);
     for (final v in list) {
       total = it.binary('+', total, v, line);
@@ -327,7 +328,7 @@ void installSaktiBuiltins(Interpreter it) {
       final y = key == null ? b : it.callValue(key, [b], const {}, line);
       if (x is SNum && y is SNum) return x.v.compareTo(y.v);
       if (x is String && y is String) return x.compareTo(y);
-      it.fail('Tidak bisa mengurutkan ${it.typeName(x)} dengan ${it.typeName(y)}.', line);
+      it.fail(tr('Tidak bisa mengurutkan ${it.typeName(x)} dengan ${it.typeName(y)}.', '${it.typeName(x)} and ${it.typeName(y)} cannot be sorted together.'), line);
     }
 
     out.sort(compare);
@@ -478,18 +479,18 @@ void installSaktiBuiltins(Interpreter it) {
           }),
         'remove' => method((a, _, l) {
             final i = list.indexWhere((x) => valueEquals(x, a.single));
-            if (i < 0) it.fail('${it.repr(a.single)} tidak ada di list.', l);
+            if (i < 0) it.fail(tr('${it.repr(a.single)} tidak ada di list.', '${it.repr(a.single)} is not in the list.'), l);
             list.removeAt(i);
             return null;
           }),
         'remove_at' => method((a, _, l) {
             var i = it.integer(a.single, l, 'indeks');
             if (i < 0) i += list.length;
-            if (i < 0 || i >= list.length) it.fail('Indeks ${a.single} di luar jangkauan.', l);
+            if (i < 0 || i >= list.length) it.fail(tr('Indeks ${a.single} di luar jangkauan.', 'The index ${a.single} is out of range.'), l);
             return list.removeAt(i);
           }),
         'pop' => method((a, _, l) {
-            if (list.isEmpty) it.fail('List kosong.', l);
+            if (list.isEmpty) it.fail(tr('List kosong.', 'The list is empty.'), l);
             if (a.isEmpty) return list.removeLast();
             var i = it.integer(a.single, l, 'indeks');
             if (i < 0) i += list.length;
@@ -547,7 +548,7 @@ void installSaktiBuiltins(Interpreter it) {
           }),
         'merge' => method((a, _, l) {
             final other = a.single;
-            if (other is! SMap) it.fail('gabung butuh map.', l);
+            if (other is! SMap) it.fail(tr('gabung butuh map.', 'merge needs a map.'), l);
             map.addAll(other.map);
             return null;
           }),

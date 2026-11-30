@@ -29,6 +29,12 @@ Sakti is written in Dart. To run `.skt` programs from a terminal:
    dart run bin/sakti.dart run examples/halo.skt
    ```
 
+   Add `--en` to get printed values and error messages in English:
+
+   ```
+   dart run bin/sakti.dart run --en examples/halo.skt
+   ```
+
 The commands:
 
 | Command | What it does |
@@ -91,10 +97,8 @@ if x > 0
 ```
 
 ```
-Sintaks di baris 1: Di sini seharusnya ada ":" (awal blok), bukan akhir baris.
+Syntax error on line 1: ":" (the start of a block) belongs here, not the end of the line.
 ```
-
-In English: *syntax error on line 1: a ":" (the start of a block) belongs here, not the end of the line.*
 
 A misspelt name gets a suggestion:
 
@@ -104,9 +108,7 @@ print(input_voltge)
 ```
 
 ```
-Error di baris 2: "input_voltge" belum dibuat. Mungkin maksudnya "input_voltage"?
+Error on line 2: "input_voltge" has not been created. Did you mean "input_voltage"?
 ```
-
-In English: *error on line 2: "input_voltge" has not been created. Did you mean "input_voltage"?*
 
 Go on to the [Guide](guide/index.md).

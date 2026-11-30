@@ -48,10 +48,10 @@ x = 5 A + 3 V
 ```
 
 ```text
-Error di baris 1: Satuan tidak cocok: tidak bisa menjumlahkan A dengan V.
+Error on line 1: The units do not match: cannot add A and V.
 ```
 
-In English: *error on line 1: the units do not match: A cannot be added to V.* This catches a common slip, such as comparing a current with a voltage.
+This catches a common slip, such as comparing a current with a voltage.
 
 ## Plain numbers
 

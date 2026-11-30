@@ -59,22 +59,22 @@ class _Parser {
   }
 
   void expectOp(String op, String what) {
-    if (!acceptOp(op)) fail('Di sini seharusnya ada "$op" ($what), bukan ${_describe(t)}.');
+    if (!acceptOp(op)) fail(tr('Di sini seharusnya ada "$op" (${phrase(what)}), bukan ${_describe(t)}.', '"$op" (${phrase(what)}) belongs here, not ${_describe(t)}.'));
   }
 
   String expectName(String what) {
-    if (t.type == T.kw) fail('"${t.value}" adalah kata kunci Sakti, jadi tidak bisa dipakai sebagai nama $what. Pilih nama lain.');
-    if (t.type != T.ident) fail('Di sini seharusnya ada nama $what, bukan ${_describe(t)}.');
+    if (t.type == T.kw) fail(tr('"${t.value}" adalah kata kunci Sakti, jadi tidak bisa dipakai sebagai nama $what. Pilih nama lain.', '"${t.value}" is a Sakti keyword, so it cannot be the name of a ${phrase(what)}. Choose another name.'));
+    if (t.type != T.ident) fail(tr('Di sini seharusnya ada nama $what, bukan ${_describe(t)}.', 'A ${phrase(what)} name belongs here, not ${_describe(t)}.'));
     return next().text;
   }
 
   static String _describe(Token t) => switch (t.type) {
-        T.newline => 'akhir baris',
-        T.eof => 'akhir program',
-        T.indent => 'indentasi baru',
-        T.dedent => 'akhir blok',
-        T.string => 'teks',
-        T.kw => 'kata kunci "${t.value}"',
+        T.newline => phrase('akhir baris'),
+        T.eof => phrase('akhir program'),
+        T.indent => phrase('indentasi baru'),
+        T.dedent => phrase('akhir blok'),
+        T.string => phrase('teks'),
+        T.kw => tr('kata kunci "${t.value}"', 'the keyword "${t.value}"'),
         _ => '"${t.text}"',
       };
 
@@ -86,7 +86,7 @@ class _Parser {
       return;
     }
     if (t.type == T.eof || t.type == T.dedent) return;
-    fail('Satu baris hanya boleh berisi satu perintah; ${_describe(t)} tidak diharapkan di sini.');
+    fail(tr('Satu baris hanya boleh berisi satu perintah; ${_describe(t)} tidak diharapkan di sini.', 'A line holds one statement; ${_describe(t)} is not expected here.'));
   }
 
   Program program() {
@@ -95,7 +95,7 @@ class _Parser {
       pos++;
     }
     while (t.type != T.eof) {
-      if (t.type == T.indent) fail('Indentasi tidak diharapkan di sini.');
+      if (t.type == T.indent) fail(tr('Indentasi tidak diharapkan di sini.', 'Indentation is not expected here.'));
       statements.add(statement());
       while (t.type == T.newline) {
         pos++;
@@ -116,7 +116,7 @@ class _Parser {
     while (t.type == T.newline) {
       pos++;
     }
-    if (t.type != T.indent) fail('Isi blok harus menjorok ke dalam (indentasi) di baris berikutnya.');
+    if (t.type != T.indent) fail(tr('Isi blok harus menjorok ke dalam (indentasi) di baris berikutnya.', 'The body of a block goes on the next lines, indented.'));
     pos++;
     final body = <Stmt>[];
     while (t.type != T.dedent && t.type != T.eof) {
@@ -144,7 +144,7 @@ class _Parser {
         case 'repeat':
           pos++;
           final count = expression();
-          if (!acceptKw('times')) fail('Setelah jumlah ulangan tulis "kali" (atau "times"), contoh: ulangi 5 kali:');
+          if (!acceptKw('times')) fail(tr('Setelah jumlah ulangan tulis "kali" (atau "times"), contoh: ulangi 5 kali:', 'After the count write "times" (or "kali"), for example: repeat 5 times:'));
           return Repeat(token.line, count, block());
         case 'function':
           return functionDef();
@@ -217,16 +217,16 @@ class _Parser {
     if (t.type == T.op && assignOps.contains(t.text)) {
       final op = next().text;
       for (final target in targets) {
-        if (target is! Name && target is! Member && target is! Index) fail('Nilai hanya bisa disimpan ke variabel, atribut, atau elemen list.', token);
+        if (target is! Name && target is! Member && target is! Index) fail(tr('Nilai hanya bisa disimpan ke variabel, atribut, atau elemen list.', 'A value can only be stored in a variable, an attribute or a list item.'), token);
       }
       final values = [expression()];
       while (acceptOp(',')) {
         values.add(expression());
       }
-      if (op != '=' && (targets.length > 1 || values.length > 1)) fail('"$op" hanya untuk satu variabel.', token);
+      if (op != '=' && (targets.length > 1 || values.length > 1)) fail(tr('"$op" hanya untuk satu variabel.', '"$op" works on one variable only.'), token);
       return Assign(token.line, targets, op, values);
     }
-    if (targets.length > 1) fail('Beberapa nilai dipisah koma hanya boleh di sebelah kiri "=".', token);
+    if (targets.length > 1) fail(tr('Beberapa nilai dipisah koma hanya boleh di sebelah kiri "=".', 'Several values separated by commas are only allowed left of "=".'), token);
     return ExprStmt(token.line, first);
   }
 
@@ -260,14 +260,14 @@ class _Parser {
       names.add(expectName('variabel perulangan'));
     }
     if (acceptKw('from')) {
-      if (names.length > 1) fail('"untuk ... dari ... sampai" hanya memakai satu variabel.');
+      if (names.length > 1) fail(tr('"untuk ... dari ... sampai" hanya memakai satu variabel.', '"for ... from ... to" uses one variable only.'));
       final from = expression();
-      if (!acceptKw('to')) fail('Setelah nilai awal tulis "sampai" (atau "to"), contoh: untuk i dari 1 sampai 10:');
+      if (!acceptKw('to')) fail(tr('Setelah nilai awal tulis "sampai" (atau "to"), contoh: untuk i dari 1 sampai 10:', 'After the starting value write "to" (or "sampai"), for example: for i from 1 to 10:'));
       final to = expression();
       final step = acceptKw('step') ? expression() : null;
       return ForRange(line, names.single, from, to, step, block());
     }
-    if (!acceptKw('in')) fail('Tulis "dalam" (atau "in") atau "dari ... sampai", contoh: untuk x dalam daftar:');
+    if (!acceptKw('in')) fail(tr('Tulis "dalam" (atau "in") atau "dari ... sampai", contoh: untuk x dalam daftar:', 'Write "in" (or "dalam") or "from ... to", for example: for x in items:'));
     final iterable = expression();
     return ForEach(line, names, iterable, block());
   }
@@ -285,7 +285,7 @@ class _Parser {
     while (!t.isOp(')')) {
       final name = expectName('parameter');
       final value = acceptOp('=') ? expression() : null;
-      if (value == null && list.any((p) => p.defaultValue != null)) fail('Parameter tanpa nilai bawaan harus ditulis sebelum yang punya nilai bawaan.');
+      if (value == null && list.any((p) => p.defaultValue != null)) fail(tr('Parameter tanpa nilai bawaan harus ditulis sebelum yang punya nilai bawaan.', 'Parameters without a default value come before the ones with one.'));
       list.add(Param(name, value));
       if (!acceptOp(',')) break;
     }
@@ -317,7 +317,7 @@ class _Parser {
       handler = block();
     }
     if (acceptKw('finally')) finalizer = block();
-    if (handler == null && finalizer == null) fail('"coba" perlu "tangkap" atau "akhirnya" setelahnya.');
+    if (handler == null && finalizer == null) fail(tr('"coba" perlu "tangkap" atau "akhirnya" setelahnya.', '"try" needs a "catch" or "finally" after it.'));
     return Try(line, body, errorName, handler, finalizer);
   }
 
@@ -326,12 +326,12 @@ class _Parser {
     pos++;
     final subject = expression();
     expectOp(':', 'awal daftar kasus');
-    if (t.type != T.newline) fail('Setiap "kasus" ditulis di baris sendiri di bawah "pilih".');
+    if (t.type != T.newline) fail(tr('Setiap "kasus" ditulis di baris sendiri di bawah "pilih".', 'Each "case" goes on its own line under "match".'));
     pos++;
     while (t.type == T.newline) {
       pos++;
     }
-    if (t.type != T.indent) fail('Daftar "kasus" harus menjorok ke dalam.');
+    if (t.type != T.indent) fail(tr('Daftar "kasus" harus menjorok ke dalam.', 'The "case" lines must be indented.'));
     pos++;
     final cases = <List<Expr>>[];
     final bodies = <List<Stmt>>[];
@@ -347,7 +347,7 @@ class _Parser {
       } else if (acceptKw('default') || acceptKw('else')) {
         otherwise = block();
       } else {
-        fail('Di dalam "pilih" hanya boleh ada "kasus" dan "lainnya".');
+        fail(tr('Di dalam "pilih" hanya boleh ada "kasus" dan "lainnya".', 'Only "case" and "default" can go inside "match".'));
       }
       while (t.type == T.newline) {
         pos++;
@@ -423,7 +423,7 @@ class _Parser {
     if (_connect.contains(word)) {
       pos++;
       final a = terminal();
-      if (!acceptKw('to')) fail('Tulis "ke" (atau "to") di antara dua terminal, contoh: sambung 1 ke 2 saat nyala');
+      if (!acceptKw('to')) fail(tr('Tulis "ke" (atau "to") di antara dua terminal, contoh: sambung 1 ke 2 saat nyala', 'Write "to" (or "ke") between the two terminals, for example: connect 1 to 2 while on'));
       final b = terminal();
       Expr? condition;
       if (t.isKw('while') || (t.type == T.ident && _when.contains(t.text))) {
@@ -439,14 +439,14 @@ class _Parser {
       pos++;
       final volts = expression();
       final hertz = acceptOp(',') ? expression() : null;
-      if (!(t.type == T.ident && _at.contains(t.text))) fail('Tulis terminal keluarannya dengan "di", contoh: keluarkan 230 V, 50 Hz di L N');
+      if (!(t.type == T.ident && _at.contains(t.text))) fail(tr('Tulis terminal keluarannya dengan "di", contoh: keluarkan 230 V, 50 Hz di L N', 'Name the output terminals after "at", for example: output 230 V, 50 Hz at L N'));
       pos++;
       final terminals = <String>[];
       while (!atLineEnd) {
         terminals.add(terminal());
         acceptOp(',');
       }
-      if (terminals.isEmpty) fail('Sebutkan minimal satu terminal keluaran.');
+      if (terminals.isEmpty) fail(tr('Sebutkan minimal satu terminal keluaran.', 'Name at least one output terminal.'));
       return Output(token.line, volts, hertz, terminals);
     }
     if (_show.contains(word)) {
@@ -487,7 +487,7 @@ class _Parser {
       pos++;
       return token.value as String;
     }
-    fail('Di sini seharusnya ada nama terminal (misalnya 1, A1, X2), bukan ${_describe(token)}.');
+    fail(tr('Di sini seharusnya ada nama terminal (misalnya 1, A1, X2), bukan ${_describe(token)}.', 'A terminal name (such as 1, A1, X2) belongs here, not ${_describe(token)}.'));
   }
 
   // --------------------------------------------------------------------------------------------------- expressions
@@ -500,7 +500,7 @@ class _Parser {
       final line = t.line;
       pos++;
       final condition = orExpr();
-      if (!acceptKw('else')) fail('Bentuk singkat perlu "selain itu": nilai1 jika kondisi selain itu nilai2');
+      if (!acceptKw('else')) fail(tr('Bentuk singkat perlu "selain itu": nilai1 jika kondisi selain itu nilai2', 'The inline form needs "else": value1 if condition else value2'));
       return Ternary(line, condition, value, expression());
     }
     return value;
@@ -663,7 +663,7 @@ class _Parser {
       } else if (t.isOp('.')) {
         pos++;
         final nameToken = t;
-        if (nameToken.type != T.ident && nameToken.type != T.kw) fail('Setelah "." tulis nama atribut atau method.');
+        if (nameToken.type != T.ident && nameToken.type != T.kw) fail(tr('Setelah "." tulis nama atribut atau method.', 'After "." write the name of an attribute or method.'));
         pos++;
         e = Member(nameToken.line, e, nameToken.type == T.kw ? nameToken.value as String : nameToken.text);
       } else {
@@ -683,7 +683,7 @@ class _Parser {
         pos++;
         named[name] = expression();
       } else {
-        if (named.isNotEmpty) fail('Argumen tanpa nama harus ditulis sebelum argumen bernama.');
+        if (named.isNotEmpty) fail(tr('Argumen tanpa nama harus ditulis sebelum argumen bernama.', 'Unnamed arguments come before named ones.'));
         args.add(expression());
       }
       if (!acceptOp(',')) break;
@@ -705,7 +705,7 @@ class _Parser {
     }
     expectOp(']', 'akhir indeks');
     if (isSlice) return Slice(line, target, start, end, step);
-    if (start == null) fail('Indeks kosong.');
+    if (start == null) fail(tr('Indeks kosong.', 'The index is empty.'));
     return Index(line, target, start);
   }
 
@@ -737,7 +737,7 @@ class _Parser {
             expectOp('.', 'nama method induk');
             return SuperExpr(token.line, expectName('method'));
         }
-        fail('Kata kunci "${token.value}" tidak bisa dipakai di sini.');
+        fail(tr('Kata kunci "${token.value}" tidak bisa dipakai di sini.', 'The keyword "${token.value}" cannot be used here.'));
       case T.ident:
         final reading = _readings[token.text];
         if (reading != null && _terminalPairAhead()) {
@@ -787,7 +787,7 @@ class _Parser {
         }
       default:
     }
-    fail('Ekspresi tidak lengkap: ${_describe(token)} tidak diharapkan di sini.');
+    fail(tr('Ekspresi tidak lengkap: ${_describe(token)} tidak diharapkan di sini.', 'The expression is not complete: ${_describe(token)} is not expected here.'));
   }
 
   /// arus 1-2: a terminal, "-", a terminal, after a reading word.
@@ -824,7 +824,7 @@ class _Parser {
       try {
         final inner = _Parser(tokenize(part.text));
         final e = inner.expression();
-        if (inner.t.type != T.newline && inner.t.type != T.eof) inner.fail('Isi "{...}" di dalam string harus satu ekspresi.');
+        if (inner.t.type != T.newline && inner.t.type != T.eof) inner.fail(tr('Isi "{...}" di dalam string harus satu ekspresi.', 'What is inside "{...}" in a string must be one expression.'));
         parts.add(e);
       } on SaktiError catch (error) {
         throw SaktiError(error.message, line: part.line, column: part.column, kind: 'Sintaks');

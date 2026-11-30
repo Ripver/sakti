@@ -242,7 +242,7 @@
     stateEl.dataset.state = 'off';
     if (!hasSakti) { note.textContent = TEXT.noInterpreter; button.disabled = true; return; }
 
-    var id = JSON.parse(window.saktiDeviceNew(source)).id;
+    var id = JSON.parse(window.saktiDeviceNew(source, PAGE === 'en')).id;
     var last = null, connected = null;
 
     function flash(indexes) {

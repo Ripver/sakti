@@ -68,20 +68,33 @@ class Interpreter {
   void Function(Stmt block)? onDeviceBlock;
 
   /// Runs a whole program from the top.
-  void run(String source) => runProgram(parse(source));
+  /// Reads and runs a whole program. Errors are written in English when [english] is set.
+  void run(String source) => withLanguage(english, () => runProgram(parse(source)));
 
-  void runProgram(Program program) {
-    _steps = 0;
-    for (final s in program.statements) {
-      exec(s, globals);
-    }
-  }
+  void runProgram(Program program) => withLanguage(english, () {
+        _steps = 0;
+        _top(program.statements);
+      });
 
   /// Runs [statements] in the global scope, counting steps afresh (one device step).
   void runStep(List<Stmt> statements) {
     _steps = 0;
+    _top(statements);
+  }
+
+  /// Top-level statements. A `kembalikan` (return) here ends the program, or this device step, early; `berhenti`
+  /// and `lanjut` outside a loop are mistakes.
+  void _top(List<Stmt> statements) {
     for (final s in statements) {
-      exec(s, globals);
+      try {
+        exec(s, globals);
+      } on _Return {
+        return;
+      } on _Break {
+        _fail(tr('"berhenti" hanya bisa dipakai di dalam perulangan.', '"break" can only be used inside a loop.'), s.line);
+      } on _Continue {
+        _fail(tr('"lanjut" hanya bisa dipakai di dalam perulangan.', '"continue" can only be used inside a loop.'), s.line);
+      }
     }
   }
 
@@ -96,7 +109,7 @@ class Interpreter {
 
   void exec(Stmt s, Env env) {
     if (++_steps > maxSteps) {
-      throw SaktiFatal('Program berjalan terlalu lama (lebih dari $maxSteps langkah). Mungkin ada perulangan yang tidak pernah berhenti.', line: s.line);
+      throw SaktiFatal(tr('Program berjalan terlalu lama (lebih dari $maxSteps langkah). Mungkin ada perulangan yang tidak pernah berhenti.', 'The program ran too long (more than $maxSteps steps). There may be a loop that never stops.'), line: s.line);
     }
     switch (s) {
       case ExprStmt():
@@ -104,7 +117,7 @@ class Interpreter {
       case Assign():
         _assignStatement(s, env);
       case VarDecl():
-        if (env.constants.contains(s.name)) _fail('"${s.name}" adalah konstanta dan tidak bisa dibuat ulang.', s.line);
+        if (env.constants.contains(s.name)) _fail(tr('"${s.name}" adalah konstanta dan tidak bisa dibuat ulang.', '"${s.name}" is a constant and cannot be created again.'), s.line);
         env.vars[s.name] = eval(s.value, env);
         if (s.constant) env.constants.add(s.name);
       case GlobalDecl():
@@ -158,13 +171,13 @@ class Interpreter {
       case Assert():
         if (!truthy(eval(s.condition, env))) {
           final message = s.message == null ? '' : ': ${text(eval(s.message!, env))}';
-          _fail('Pastikan gagal$message', s.line);
+          _fail(tr('Pastikan gagal$message', 'Assertion failed$message'), s.line);
         }
       case StatesDecl():
         stateNames = s.names;
         state ??= s.names.first;
       case WhenBlock() || EveryBlock():
-        if (onDeviceBlock == null) _fail('"saat" dan "setiap" hanya bisa dipakai di program device.', s.line);
+        if (onDeviceBlock == null) _fail(tr('"saat" dan "setiap" hanya bisa dipakai di program device.', '"when" and "every" can only be used in a device program.'), s.line);
         onDeviceBlock!(s);
       case Become():
         _become(s, env);
@@ -181,7 +194,7 @@ class Interpreter {
       case ImageStmt():
         host.image(s.value == null ? (state ?? '') : text(eval(s.value!, env)));
       default:
-        _fail('Perintah ini belum didukung.', s.line);
+        _fail(tr('Perintah ini belum didukung.', 'This statement is not supported yet.'), s.line);
     }
   }
 
@@ -209,7 +222,7 @@ class Interpreter {
     final dim = from.d.isNone ? to.d : from.d;
     var step = s.step == null ? SNum(from.v <= to.v ? 1 : -1, dim) : _num(eval(s.step!, env), s.line, 'langkah');
     if (step.d.isNone && !dim.isNone) step = SNum(step.v, dim);
-    if (step.v == 0) _fail('Langkah perulangan tidak boleh nol.', s.line);
+    if (step.v == 0) _fail(tr('Langkah perulangan tidak boleh nol.', 'The loop step cannot be zero.'), s.line);
     final count = ((to.v - from.v) / step.v + 1e-9).floor();
     for (var i = 0; i <= count; i++) {
       _assignName(s.name, SNum(from.v + i * step.v, dim), env, s.line);
@@ -227,13 +240,13 @@ class Interpreter {
     } else if (source is String) {
       items = source.split('');
     } else {
-      _fail('"untuk ... dalam" butuh list, map, atau teks, bukan ${typeName(source)}.', s.line);
+      _fail(tr('"untuk ... dalam" butuh list, map, atau teks, bukan ${typeName(source)}.', '"for ... in" needs a list, map or text, not ${typeName(source)}.'), s.line);
     }
     for (final item in items) {
       if (s.names.length == 1) {
         _assignName(s.names.single, item, env, s.line);
       } else {
-        if (item is! SList || item.items.length != s.names.length) _fail('Setiap elemen harus punya ${s.names.length} nilai untuk ${s.names.join(', ')}.', s.line);
+        if (item is! SList || item.items.length != s.names.length) _fail(tr('Setiap elemen harus punya ${s.names.length} nilai untuk ${s.names.join(', ')}.', 'Each item must have ${s.names.length} values for ${s.names.join(', ')}.'), s.line);
         for (var i = 0; i < s.names.length; i++) {
           _assignName(s.names[i], item.items[i], env, s.line);
         }
@@ -266,7 +279,7 @@ class Interpreter {
     SClass? parent;
     if (s.parent != null) {
       final p = eval(s.parent!, env);
-      if (p is! SClass) _fail('Kelas induk harus sebuah kelas, bukan ${typeName(p)}.', s.line);
+      if (p is! SClass) _fail(tr('Kelas induk harus sebuah kelas, bukan ${typeName(p)}.', 'A parent class must be a class, not ${typeName(p)}.'), s.line);
       parent = p;
     }
     final cls = SClass(s.name, parent);
@@ -282,7 +295,7 @@ class Interpreter {
         case Pass():
           break;
         default:
-          _fail('Di dalam kelas hanya boleh ada fungsi (method) dan nilai awal.', member.line);
+          _fail(tr('Di dalam kelas hanya boleh ada fungsi (method) dan nilai awal.', 'A class can only hold functions (methods) and starting values.'), member.line);
       }
     }
     _define(env, s.name, cls, s.line);
@@ -291,7 +304,7 @@ class Interpreter {
   void _become(Become s, Env env) {
     final name = _stateNameOf(s.state, env);
     if (stateNames.isNotEmpty && !stateNames.contains(name)) {
-      _fail('Keadaan "$name" tidak ada. Keadaan yang ada: ${stateNames.join(', ')}.', s.line);
+      _fail(tr('Keadaan "$name" tidak ada. Keadaan yang ada: ${stateNames.join(', ')}.', 'There is no state "$name". The states are: ${stateNames.join(', ')}.'), s.line);
     }
     final from = state ?? '';
     state = name;
@@ -307,19 +320,19 @@ class Interpreter {
   }
 
   void _define(Env env, String name, Object? value, int line) {
-    if (env.constants.contains(name)) _fail('"$name" adalah konstanta dan tidak bisa diubah.', line);
+    if (env.constants.contains(name)) _fail(tr('"$name" adalah konstanta dan tidak bisa diubah.', '"$name" is a constant and cannot be changed.'), line);
     env.vars[name] = value;
   }
 
   void _assignName(String name, Object? value, Env env, int line) {
     if (env.globals.contains(name)) {
       final root = env.root;
-      if (root.constants.contains(name)) _fail('"$name" adalah konstanta dan tidak bisa diubah.', line);
+      if (root.constants.contains(name)) _fail(tr('"$name" adalah konstanta dan tidak bisa diubah.', '"$name" is a constant and cannot be changed.'), line);
       root.vars[name] = value;
       return;
     }
     final owner = env.find(name);
-    if (owner != null && owner.constants.contains(name)) _fail('"$name" adalah konstanta dan tidak bisa diubah.', line);
+    if (owner != null && owner.constants.contains(name)) _fail(tr('"$name" adalah konstanta dan tidak bisa diubah.', '"$name" is a constant and cannot be changed.'), line);
     (owner ?? env).vars[name] = value;
   }
 
@@ -345,7 +358,7 @@ class Interpreter {
       }
       return;
     }
-    _fail('Jumlah variabel (${s.targets.length}) dan nilai (${values.length}) tidak sama.', s.line);
+    _fail(tr('Jumlah variabel (${s.targets.length}) dan nilai (${values.length}) tidak sama.', 'The number of variables (${s.targets.length}) and values (${values.length}) differ.'), s.line);
   }
 
   void _store(Expr target, Object? value, Env env, int line) {
@@ -359,7 +372,7 @@ class Interpreter {
         } else if (object is SClass) {
           object.statics[target.name] = value;
         } else {
-          _fail('Atribut hanya bisa diisi pada objek, bukan ${typeName(object)}.', line);
+          _fail(tr('Atribut hanya bisa diisi pada objek, bukan ${typeName(object)}.', 'Attributes can only be set on objects, not on ${typeName(object)}.'), line);
         }
       case Index():
         final object = eval(target.target, env);
@@ -370,10 +383,10 @@ class Interpreter {
         } else if (object is SMap) {
           object.map[key] = value;
         } else {
-          _fail('Elemen hanya bisa diisi pada list atau map, bukan ${typeName(object)}.', line);
+          _fail(tr('Elemen hanya bisa diisi pada list atau map, bukan ${typeName(object)}.', 'Items can only be set in a list or map, not in ${typeName(object)}.'), line);
         }
       default:
-        _fail('Tidak bisa menyimpan nilai ke sini.', line);
+        _fail(tr('Tidak bisa menyimpan nilai ke sini.', 'A value cannot be stored here.'), line);
     }
   }
 
@@ -400,15 +413,15 @@ class Interpreter {
         return _lookup(e, env);
       case ThisExpr():
         final self = env.find(_thisKey);
-        if (self == null) _fail('"ini" hanya bisa dipakai di dalam method kelas.', e.line);
+        if (self == null) _fail(tr('"ini" hanya bisa dipakai di dalam method kelas.', '"this" can only be used inside a class method.'), e.line);
         return self.vars[_thisKey];
       case SuperExpr():
         final selfEnv = env.find(_thisKey);
         final ownerEnv = env.find(_ownerKey);
-        if (selfEnv == null || ownerEnv == null) _fail('"induk" hanya bisa dipakai di dalam method kelas.', e.line);
+        if (selfEnv == null || ownerEnv == null) _fail(tr('"induk" hanya bisa dipakai di dalam method kelas.', '"super" can only be used inside a class method.'), e.line);
         final owner = ownerEnv.vars[_ownerKey] as SClass;
         final method = owner.parent?.findMethod(e.member);
-        if (method == null) _fail('Kelas induk tidak punya method "${e.member}".', e.line);
+        if (method == null) _fail(tr('Kelas induk tidak punya method "${e.member}".', 'The parent class has no method "${e.member}".'), e.line);
         return SBound(selfEnv.vars[_thisKey] as SInstance, method);
       case ListLit():
         return SList([for (final item in e.items) eval(item, env)]);
@@ -459,7 +472,7 @@ class Interpreter {
         final name = text(eval(e.name, env));
         return e.kind == 'input' ? host.input(name) : SNum(host.control(name));
     }
-    _fail('Ekspresi ini belum didukung.', e.line);
+    _fail(tr('Ekspresi ini belum didukung.', 'This expression is not supported yet.'), e.line);
   }
 
   Object? _lookup(Name e, Env env) {
@@ -469,7 +482,7 @@ class Interpreter {
     if (stateNames.contains(e.name)) return state == e.name;
     if (e.name == 'keadaan' || e.name == 'state') return state;
     final close = _closest(e.name, _visibleNames(env));
-    _fail('"${e.name}" belum dibuat.${close == null ? '' : ' Mungkin maksudnya "$close"?'}', e.line);
+    _fail(tr('"${e.name}" belum dibuat.${close == null ? '' : ' Mungkin maksudnya "$close"?'}', '"${e.name}" has not been created.${close == null ? '' : ' Did you mean "$close"?'}'), e.line);
   }
 
   Iterable<String> _visibleNames(Env env) sync* {
@@ -510,9 +523,9 @@ class Interpreter {
   Object? _slice(Slice e, Env env) {
     final target = eval(e.target, env);
     final length = target is SList ? target.items.length : (target is String ? target.length : -1);
-    if (length < 0) _fail('Potongan [a:b] hanya untuk list dan teks, bukan ${typeName(target)}.', e.line);
+    if (length < 0) _fail(tr('Potongan [a:b] hanya untuk list dan teks, bukan ${typeName(target)}.', 'A slice [a:b] only works on lists and text, not on ${typeName(target)}.'), e.line);
     final step = e.step == null ? 1 : _int(eval(e.step!, env), e.line, 'langkah potongan');
-    if (step == 0) _fail('Langkah potongan tidak boleh nol.', e.line);
+    if (step == 0) _fail(tr('Langkah potongan tidak boleh nol.', 'The slice step cannot be zero.'), e.line);
     int bound(Expr? x, int fallback) {
       if (x == null) return fallback;
       var i = _int(eval(x, env), e.line, 'batas potongan');
@@ -545,7 +558,7 @@ class Interpreter {
       case '~':
         return SNum((~_int(v, line, 'operasi bit')).toDouble());
     }
-    _fail('Operator "$op" tidak dikenal.', line);
+    _fail(tr('Operator "$op" tidak dikenal.', 'The operator "$op" is not known.'), line);
   }
 
   /// Applies a binary operator, checking units.
@@ -564,7 +577,7 @@ class Interpreter {
       return SNum(r.toDouble());
     }
     if (a is! SNum || b is! SNum) {
-      _fail('Operator "${_opName(op)}" tidak bisa dipakai untuk ${typeName(a)} dan ${typeName(b)}.', line);
+      _fail(tr('Operator "${_opName(op)}" tidak bisa dipakai untuk ${typeName(a)} dan ${typeName(b)}.', 'The operator "${_opName(op)}" cannot be used on ${typeName(a)} and ${typeName(b)}.'), line);
     }
     switch (op) {
       case '+' || '-':
@@ -573,29 +586,29 @@ class Interpreter {
       case '*':
         return SNum(a.v * b.v, a.d * b.d);
       case '/':
-        if (b.v == 0) _fail('Pembagian dengan nol.', line);
+        if (b.v == 0) _fail(tr('Pembagian dengan nol.', 'Division by zero.'), line);
         return SNum(a.v / b.v, a.d / b.d);
       case '//':
-        if (b.v == 0) _fail('Pembagian dengan nol.', line);
+        if (b.v == 0) _fail(tr('Pembagian dengan nol.', 'Division by zero.'), line);
         _sameDim(a, b, 'membagi bulat', line);
         return SNum((a.v / b.v).floorToDouble());
       case 'mod':
-        if (b.v == 0) _fail('Sisa bagi dengan nol.', line);
+        if (b.v == 0) _fail(tr('Sisa bagi dengan nol.', 'Remainder of a division by zero.'), line);
         final dim = _sameDim(a, b, 'mencari sisa bagi', line);
         final r = a.v % b.v;
         return SNum(r, dim);
       case '^':
-        if (!b.d.isNone) _fail('Pangkat harus angka tanpa satuan.', line);
+        if (!b.d.isNone) _fail(tr('Pangkat harus angka tanpa satuan.', 'A power must be a number without a unit.'), line);
         if (a.d.isNone) return SNum(math.pow(a.v, b.v).toDouble());
         if (b.v == 0.5) {
           final root = a.d.sqrt();
-          if (root == null) _fail('Akar dari satuan ${a.d} tidak punya satuan yang utuh.', line);
+          if (root == null) _fail(tr('Akar dari satuan ${a.d} tidak punya satuan yang utuh.', 'The root of ${a.d} has no whole unit.'), line);
           return SNum(math.sqrt(a.v), root);
         }
-        if (b.v != b.v.roundToDouble()) _fail('Angka bersatuan hanya bisa dipangkatkan bilangan bulat.', line);
+        if (b.v != b.v.roundToDouble()) _fail(tr('Angka bersatuan hanya bisa dipangkatkan bilangan bulat.', 'A number with a unit can only be raised to a whole power.'), line);
         return SNum(math.pow(a.v, b.v).toDouble(), a.d.pow(b.v.round()));
     }
-    _fail('Operator "$op" tidak dikenal.', line);
+    _fail(tr('Operator "$op" tidak dikenal.', 'The operator "$op" is not known.'), line);
   }
 
   static String _opName(String op) => op == 'mod' ? 'mod' : op;
@@ -605,7 +618,7 @@ class Interpreter {
     if (a.d == b.d) return a.d;
     if (a.d.isNone) return b.d;
     if (b.d.isNone) return a.d;
-    _fail('Satuan tidak cocok: tidak bisa $what ${a.d} dengan ${b.d}.', line);
+    _fail(tr('Satuan tidak cocok: tidak bisa $what ${a.d} dengan ${b.d}.', 'The units do not match: cannot ${phrase(what)} ${a.d} and ${b.d}.'), line);
   }
 
   bool _compare(String op, Object? a, Object? b, int line) {
@@ -623,7 +636,7 @@ class Interpreter {
         } else if (b is String) {
           inside = b.contains(text(a));
         } else {
-          _fail('"dalam" butuh list, map, atau teks di sebelah kanan, bukan ${typeName(b)}.', line);
+          _fail(tr('"dalam" butuh list, map, atau teks di sebelah kanan, bukan ${typeName(b)}.', '"in" needs a list, map or text on its right, not ${typeName(b)}.'), line);
         }
         return op == 'in' ? inside : !inside;
     }
@@ -634,7 +647,7 @@ class Interpreter {
     } else if (a is String && b is String) {
       order = a.compareTo(b);
     } else {
-      _fail('Tidak bisa membandingkan ${typeName(a)} dengan ${typeName(b)}.', line);
+      _fail(tr('Tidak bisa membandingkan ${typeName(a)} dengan ${typeName(b)}.', '${typeName(a)} cannot be compared with ${typeName(b)}.'), line);
     }
     return switch (op) { '<' => order < 0, '<=' => order <= 0, '>' => order > 0, _ => order >= 0 };
   }
@@ -652,18 +665,18 @@ class Interpreter {
       if (init != null) {
         _callFunc(init, args, named, line, object);
       } else {
-        if (args.isNotEmpty) _fail('Kelas ${callee.name} tidak punya method "buat", jadi hanya bisa dibuat dengan argumen bernama.', line);
+        if (args.isNotEmpty) _fail(tr('Kelas ${callee.name} tidak punya method "buat", jadi hanya bisa dibuat dengan argumen bernama.', 'The class ${callee.name} has no "init" method, so it can only be made with named arguments.'), line);
         object.fields.addAll(named);
       }
       return object;
     }
-    _fail('${typeName(callee)} tidak bisa dipanggil seperti fungsi.', line);
+    _fail(tr('${typeName(callee)} tidak bisa dipanggil seperti fungsi.', '${typeName(callee)} cannot be called like a function.'), line);
   }
 
   Object? _callFunc(SFunc f, List<Object?> args, Map<String, Object?> named, int line, SInstance? self) {
     if (++_depth > 400) {
       _depth = 0;
-      throw SaktiFatal('Rekursi terlalu dalam (fungsi memanggil dirinya lebih dari 400 kali).', line: line);
+      throw SaktiFatal(tr('Rekursi terlalu dalam (fungsi memanggil dirinya lebih dari 400 kali).', 'The recursion went too deep (a function called itself more than 400 times).'), line: line);
     }
     try {
       final env = Env(f.closure);
@@ -671,22 +684,22 @@ class Interpreter {
         env.vars[_thisKey] = self;
         env.vars[_ownerKey] = f.owner;
       }
-      if (args.length > f.params.length) _fail('Fungsi ${f.name} menerima paling banyak ${f.params.length} argumen, diberi ${args.length}.', line);
+      if (args.length > f.params.length) _fail(tr('Fungsi ${f.name} menerima paling banyak ${f.params.length} argumen, diberi ${args.length}.', 'The function ${f.name} takes at most ${f.params.length} arguments, and was given ${args.length}.'), line);
       for (var i = 0; i < f.params.length; i++) {
         final p = f.params[i];
         if (i < args.length) {
-          if (named.containsKey(p.name)) _fail('Argumen "${p.name}" diberi dua kali.', line);
+          if (named.containsKey(p.name)) _fail(tr('Argumen "${p.name}" diberi dua kali.', 'The argument "${p.name}" was given twice.'), line);
           env.vars[p.name] = args[i];
         } else if (named.containsKey(p.name)) {
           env.vars[p.name] = named[p.name];
         } else if (p.defaultValue != null) {
           env.vars[p.name] = eval(p.defaultValue!, env);
         } else {
-          _fail('Fungsi ${f.name} butuh argumen "${p.name}".', line);
+          _fail(tr('Fungsi ${f.name} butuh argumen "${p.name}".', 'The function ${f.name} needs the argument "${p.name}".'), line);
         }
       }
       for (final key in named.keys) {
-        if (!f.params.any((p) => p.name == key)) _fail('Fungsi ${f.name} tidak punya parameter "$key".', line);
+        if (!f.params.any((p) => p.name == key)) _fail(tr('Fungsi ${f.name} tidak punya parameter "$key".', 'The function ${f.name} has no parameter "$key".'), line);
       }
       if (f.expr != null) return eval(f.expr!, env);
       try {
@@ -694,9 +707,9 @@ class Interpreter {
       } on _Return catch (r) {
         return r.value;
       } on _Break {
-        _fail('"berhenti" hanya bisa dipakai di dalam perulangan.', line);
+        _fail(tr('"berhenti" hanya bisa dipakai di dalam perulangan.', '"break" can only be used inside a loop.'), line);
       } on _Continue {
-        _fail('"lanjut" hanya bisa dipakai di dalam perulangan.', line);
+        _fail(tr('"lanjut" hanya bisa dipakai di dalam perulangan.', '"continue" can only be used inside a loop.'), line);
       }
       return null;
     } finally {
@@ -708,16 +721,16 @@ class Interpreter {
     if (target is SList) return target.items[_index(key, target.items.length, line)];
     if (target is String) return target[_index(key, target.length, line)];
     if (target is SMap) {
-      if (!target.map.containsKey(key)) _fail('Kunci ${repr(key)} tidak ada di map.', line);
+      if (!target.map.containsKey(key)) _fail(tr('Kunci ${repr(key)} tidak ada di map.', 'The key ${repr(key)} is not in the map.'), line);
       return target.map[key];
     }
-    _fail('${typeName(target)} tidak punya elemen [..].', line);
+    _fail(tr('${typeName(target)} tidak punya elemen [..].', '${typeName(target)} has no items [..].'), line);
   }
 
   int _index(Object? key, int length, int line) {
     var i = _int(key, line, 'indeks');
     if (i < 0) i += length;
-    if (i < 0 || i >= length) _fail('Indeks ${text(key)} di luar jangkauan (panjangnya $length).', line);
+    if (i < 0 || i >= length) _fail(tr('Indeks ${text(key)} di luar jangkauan (panjangnya $length).', 'The index ${text(key)} is out of range (the length is $length).'), line);
     return i;
   }
 
@@ -731,13 +744,13 @@ class Interpreter {
         if (c.statics.containsKey(name)) return c.statics[name];
         c = c.parent;
       }
-      _fail('Objek ${target.cls.name} tidak punya "$name".', line);
+      _fail(tr('Objek ${target.cls.name} tidak punya "$name".', 'The ${target.cls.name} object has no "$name".'), line);
     }
     if (target is SClass) {
       if (target.statics.containsKey(name)) return target.statics[name];
       final method = target.findMethod(name);
       if (method != null) return method;
-      _fail('Kelas ${target.name} tidak punya "$name".', line);
+      _fail(tr('Kelas ${target.name} tidak punya "$name".', 'The class ${target.name} has no "$name".'), line);
     }
     if (target is SNum) {
       switch (name) {
@@ -749,7 +762,7 @@ class Interpreter {
     }
     final method = builtinMethod(target, name, line);
     if (method != null) return method;
-    _fail('${typeName(target)} tidak punya "$name".', line);
+    _fail(tr('${typeName(target)} tidak punya "$name".', '${typeName(target)} has no "$name".'), line);
   }
 
   // ---------------------------------------------------------------------------------------------------- helpers
@@ -766,20 +779,22 @@ class Interpreter {
 
   Never _fail(String message, int line) => throw SaktiError(message, line: line);
 
+  static String _cap(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+
   Never fail(String message, int line) => _fail(message, line);
 
   SNum _num(Object? v, int line, String what) {
     if (v is SNum) return v;
     if (v is bool) return SNum(v ? 1 : 0);
-    _fail('$what harus angka, bukan ${typeName(v)}.', line);
+    _fail(tr('$what harus angka, bukan ${typeName(v)}.', '${_cap(phrase(what))} must be a number, not ${typeName(v)}.'), line);
   }
 
   SNum num(Object? v, int line, String what) => _num(v, line, what);
 
   int _int(Object? v, int line, String what) {
     final n = _num(v, line, what);
-    if (!n.d.isNone) _fail('$what harus angka tanpa satuan, bukan ${formatQuantity(n.v, n.d)}.', line);
-    if (n.v != n.v.roundToDouble()) _fail('$what harus bilangan bulat, bukan ${formatNumber(n.v)}.', line);
+    if (!n.d.isNone) _fail(tr('$what harus angka tanpa satuan, bukan ${formatQuantity(n.v, n.d)}.', '${_cap(phrase(what))} must be a number without a unit, not ${formatQuantity(n.v, n.d)}.'), line);
+    if (n.v != n.v.roundToDouble()) _fail(tr('$what harus bilangan bulat, bukan ${formatNumber(n.v)}.', '${_cap(phrase(what))} must be a whole number, not ${formatNumber(n.v)}.'), line);
     return n.v.round();
   }
 
@@ -798,7 +813,7 @@ class Interpreter {
         continue;
       }
       final def = kUnits[part];
-      if (def == null) _fail('Satuan "$part" tidak dikenal.', line);
+      if (def == null) _fail(tr('Satuan "$part" tidak dikenal.', 'The unit "$part" is not known.'), line);
       if (op == '*') {
         factor *= def.factor;
         dim = dim * def.dim;

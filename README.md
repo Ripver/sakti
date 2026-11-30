@@ -53,7 +53,7 @@ The same program with Indonesian keywords is in [`examples/device/mcb.skt`](exam
 - A standard library for maths, text, lists, maps, units, ramps, filters, curve interpolation and a PID controller.
 - Device statements: `keadaan`/`states`, `jadi`/`become`, `saat diklik`/`when clicked`, `saat masuk`/`when enter`, edge-triggered `saat <condition>`, `setiap`/`every`, `sambung`/`connect`, current, voltage and frequency readings, digital inputs, sliders, `keluarkan`/`output`, `tampil`/`show`, `gambar`/`image`.
 
-Programs cannot touch files or the network. A program that loops forever, or recurses too deep, is stopped with a clear message.
+Programs cannot touch files or the network. A program that loops forever, or recurses too deep, is stopped with a clear message. Every message comes in Indonesian and in English.
 
 ## Running a program
 
@@ -70,6 +70,8 @@ dart run bin/sakti.dart run examples/halo.skt
 | `sakti check file.skt` (`cek`) | checks the syntax without running |
 | `sakti device file.skt 5` | runs a device program for 5 simulated seconds without a circuit |
 
+Add `--en` to any command for output and error messages in English (`Error on line 2: Division by zero.`). Without it they are in Indonesian (`Error di baris 2: Pembagian dengan nol.`).
+
 ## Using Sakti from Dart
 
 ```dart
@@ -80,7 +82,7 @@ import 'package:sakti/sakti.dart';
 void main() {
   // A whole program
   print(runSakti('print(12 V / 470 Ω)'));    // [25.5319 mA]
-  print(runSakti('print(1 > 0)', english: true));    // [true]
+  print(runSakti('print(1 > 0)', english: true));    // [true]; errors in English too
 
   // A device, stepped by a simulator
   final host = ConsoleHost();

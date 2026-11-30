@@ -8,6 +8,8 @@
 - The whole site is in English too (`docs/en/`), with a language switch on every page. English pages write their examples with English keywords.
 - `runSakti` and the browser build take an `english` option, which prints `true`, `false`, `none` and type names in English.
 - `README.id.md`, an Indonesian README.
+- Error messages in English. A program run with `english: true` (or `--en` on the command line) gets every message in English; Indonesian stays the default.
+- `berhenti`/`break` and `lanjut`/`continue` outside a loop are reported as errors instead of escaping as an internal one, and `kembalikan`/`return` at the top level ends the program (or the device step) early.
 
 ## 0.1.0
 

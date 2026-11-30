@@ -70,6 +70,8 @@ dart run bin/sakti.dart jalankan examples/halo.skt
 | `sakti cek file.skt` (`check`) | memeriksa tata bahasa tanpa menjalankan |
 | `sakti device file.skt 5` | menjalankan program device selama 5 detik simulasi tanpa rangkaian |
 
+Tambahkan `--en` untuk hasil dan pesan error dalam bahasa Inggris.
+
 ## Memakai Sakti dari Dart
 
 ```dart

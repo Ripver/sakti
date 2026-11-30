@@ -11,13 +11,14 @@ import 'parser.dart';
 /// * handlers, run when their moment comes: `saat diklik`, `saat masuk trip`, `saat <kondisi>`, `setiap 100 ms`;
 /// * everything else, run on every [step].
 class SaktiDevice {
-  SaktiDevice(String source, {SaktiHost? host, int maxStepsPerTick = 200000})
-      : interpreter = Interpreter(host: host, maxSteps: maxStepsPerTick),
-        _program = parse(source) {
+  /// With [english], values print in English and errors are written in English.
+  SaktiDevice(String source, {SaktiHost? host, int maxStepsPerTick = 200000, bool english = false})
+      : interpreter = Interpreter(host: host, maxSteps: maxStepsPerTick, english: english),
+        _program = withLanguage(english, () => parse(source)) {
     interpreter
       ..deviceMode = true
       ..onBecome = _entered
-      ..onDeviceBlock = (block) => throw SaktiError('"saat" dan "setiap" ditulis di tingkat paling luar, bukan di dalam blok lain.', line: block.line);
+      ..onDeviceBlock = (block) => throw SaktiError(tr('"saat" dan "setiap" ditulis di tingkat paling luar, bukan di dalam blok lain.', '"when" and "every" go at the top level, not inside another block.'), line: block.line);
     for (final s in _program.statements) {
       switch (s) {
         case StatesDecl() || VarDecl(persistent: true) || VarDecl(constant: true) || FunctionDef() || ClassDef() || GlobalDecl():
@@ -57,7 +58,9 @@ class SaktiDevice {
   Object? variable(String name) => interpreter.globals.vars[name];
 
   /// Runs the set-up and the "saat mulai" handlers.
-  void start() {
+  void start() => withLanguage(interpreter.english, _start);
+
+  void _start() {
     if (_started) return;
     _started = true;
     interpreter.setClock(0, 0);
@@ -66,14 +69,16 @@ class SaktiDevice {
   }
 
   /// Advances the device by [dt] seconds: timers, condition handlers, then the main part of the program.
-  void step(double dt) {
-    if (!_started) start();
+  void step(double dt) => withLanguage(interpreter.english, () => _step(dt));
+
+  void _step(double dt) {
+    if (!_started) _start();
     _time += dt;
     interpreter.setClock(_time, dt);
     for (final timer in _timers) {
       timer.elapsed += dt;
       final period = interpreter.num(interpreter.eval(timer.block.period, interpreter.globals), timer.block.line, 'periode "setiap"').v;
-      if (period <= 0) throw SaktiError('Periode "setiap" harus lebih dari nol.', line: timer.block.line);
+      if (period <= 0) throw SaktiError(tr('Periode "setiap" harus lebih dari nol.', 'The "every" period must be more than zero.'), line: timer.block.line);
       var runs = 0;
       while (timer.elapsed + 1e-12 >= period && runs < 1000) {
         timer.elapsed -= period;
@@ -91,16 +96,16 @@ class SaktiDevice {
   }
 
   /// The user clicked the device.
-  void click() => _fire('clicked');
+  void click() => withLanguage(interpreter.english, () => _fire('clicked'));
 
   /// The user pressed (and holds) the device.
-  void press() => _fire('pressed');
+  void press() => withLanguage(interpreter.english, () => _fire('pressed'));
 
   /// The user let go of the device.
-  void release() => _fire('released');
+  void release() => withLanguage(interpreter.english, () => _fire('released'));
 
   void _fire(String event) {
-    if (!_started && event != 'start') start();
+    if (!_started && event != 'start') _start();
     for (final handler in _handlers.where((h) => h.event == event)) {
       interpreter.runStep(handler.body);
     }

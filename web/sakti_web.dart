@@ -4,7 +4,7 @@
 //
 // It sets these functions on the page (all take and return JSON text):
 //   saktiRun(code, english)             -> {"output": [...], "error": "..."|null}
-//   saktiDeviceNew(code)                -> {"id": n} or {"error": "..."}
+//   saktiDeviceNew(code, english)       -> {"id": n} or {"error": "..."}
 //   saktiDeviceStep(id, dt, inputs)     -> the device's state after one step
 //   saktiDeviceClick(id)                -> the device's state after a click
 // inputs: {"currents": {"1-2": 12}, "voltages": {...}, "controls": {...}, "inputs": ["RUN"], "watch": ["panas"]}
@@ -28,10 +28,10 @@ String _run(String code, bool english) {
   }
 }
 
-String _deviceNew(String code) {
+String _deviceNew(String code, bool english) {
   try {
     final host = ConsoleHost();
-    final device = SaktiDevice(code, host: host)..start();
+    final device = SaktiDevice(code, host: host, english: english)..start();
     final id = _nextId++;
     _devices[id] = (device, host);
     return jsonEncode({'id': id});
@@ -100,7 +100,7 @@ String _deviceClick(int id) {
 void main() {
   globalContext
     ..setProperty('saktiRun'.toJS, ((JSString code, JSBoolean? english) => _run(code.toDart, english?.toDart ?? false).toJS).toJS)
-    ..setProperty('saktiDeviceNew'.toJS, ((JSString code) => _deviceNew(code.toDart).toJS).toJS)
+    ..setProperty('saktiDeviceNew'.toJS, ((JSString code, JSBoolean? english) => _deviceNew(code.toDart, english?.toDart ?? false).toJS).toJS)
     ..setProperty('saktiDeviceStep'.toJS, ((JSNumber id, JSNumber dt, JSString inputs) => _deviceStep(id.toDartInt, dt.toDartDouble, inputs.toDart).toJS).toJS)
     ..setProperty('saktiDeviceClick'.toJS, ((JSNumber id) => _deviceClick(id.toDartInt).toJS).toJS)
     ..setProperty('saktiVersion'.toJS, '0.1.0'.toJS);

@@ -66,6 +66,6 @@ selain itu:
 
 The full list is in [Keywords](reference/keywords.md). This English documentation writes its examples with English keywords; the Indonesian documentation uses Indonesian ones.
 
-## A note on messages
+## Messages in your language
 
-Printed values follow the language you run in: English mode prints `true`, `false` and `none`, Indonesian mode prints `benar`, `salah` and `kosong`. Error messages are in Indonesian for now. Each names the line and the problem, and where these pages show one, a translation follows it.
+Run a program in English mode (the `--en` option of the `sakti` command, or `english: true` from Dart) and both what it prints and its error messages are in English: `true`, `false`, `none`, and errors such as *Error on line 3: Division by zero.* In Indonesian mode they are `benar`, `salah`, `kosong` and *Error di baris 3: Pembagian dengan nol.* The examples in this documentation run in English mode.

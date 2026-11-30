@@ -11,7 +11,7 @@ lang: en
 - **Grammar mistakes** (`Sintaks`): the program cannot be read, for example because a colon is missing. The program does not run at all.
 - **Mistakes while running** (`Error`): the program can be read, but something goes wrong as it runs, such as dividing by zero or an index out of range.
 
-Both give the line number and explain the problem. The messages are in Indonesian for now; the examples below translate them.
+Both give the line number and explain the problem. A program run in English mode gets its messages in English; in Indonesian mode they are in Indonesian.
 
 ## try, catch, finally
 
@@ -27,11 +27,9 @@ finally:
 ```
 
 ```output
-Could not: Pembagian dengan nol.
+Could not: Division by zero.
 done trying
 ```
-
-(*Pembagian dengan nol* is "division by zero".)
 
 | English | Indonesian | Meaning |
 |---|---|---|
@@ -75,10 +73,8 @@ assert voltage <= 250 V, "voltage too high for this lamp"
 ```
 
 ```text
-Error di baris 2: Pastikan gagal: voltage too high for this lamp
+Error on line 2: Assertion failed: voltage too high for this lamp
 ```
-
-In English: *error on line 2: assertion failed: voltage too high for this lamp.*
 
 ## Mistakes that cannot be caught
 
